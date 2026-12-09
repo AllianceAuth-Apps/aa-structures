@@ -35,7 +35,7 @@ The tax rates and access settings of a customs office:
 :target: _static/img/poco_details.png
 ```
 
-You can also show customs offices to all your members on a [public page](user.md#public-customs-offices).
+You can also show customs offices and skyhooks to all your members on a [public page](user.md#public-customs-offices).
 
 ### Starbases
 
@@ -89,7 +89,7 @@ Structures automatically creates [timers](user.md#timers) from notifications, e.
 
 ## Monitoring
 
-Users and admins are [notified](user.md#admin-status-notifications) when a token becomes invalid or the sync with the game server fails. The app recovers automatically from temporary SSO outages.
+Users and admins are [notified](user.md#admin-status-notifications) when a token becomes invalid. Admins are also notified when the sync with the game server fails. The app recovers automatically from temporary SSO outages.
 
 The [service status](user.md#service-monitoring) can also be monitored by third party tools.
 

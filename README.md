@@ -21,7 +21,7 @@ Monitor your EVE Online structures and get alerts on Discord.<br>Built for Allia
 
 - **Structure list**: Monitor all your Upwell structures, customs offices, skyhooks, starbases and jump gates, with tags and totals per corporation
 - **Structure details**: Inspect fittings, fuel and ammo of Upwell structures, taxes and access of customs offices, and starbase configurations
-- **Public customs offices**: Show your members which customs offices they can use and at what tax rate
+- **Public customs offices**: Show your members where your customs offices and skyhooks are, and which customs offices they can use at what tax rate
 - **Game notifications**: Forward game notifications to Discord channels – structures, moon mining, sovereignty, wars, bills, corporation projects and membership
 - **Additional notifications**: Get extra alerts on Discord for low fuel, refueled structures and reinforced starbases
 - **Timers**: Automatically add timers to other apps like Structure Timers, e.g. when a structure is reinforced or a moon extraction starts

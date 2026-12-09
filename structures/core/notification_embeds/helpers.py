@@ -14,9 +14,9 @@ from structures.models import Webhook
 
 
 def convert_to_naive_datetime(value: dt.datetime) -> dt.datetime:
-    """Convert aware datetime to naive datetime and passthrough any other type."""
+    """Convert an aware datetime to a naive one in UTC and pass through naive ones."""
     if value.tzinfo is not None:
-        value = dt.datetime.fromtimestamp(value.timestamp())  # noqa: DTZ006
+        value = value.astimezone(dt.timezone.utc).replace(tzinfo=None)
     return value
 
 

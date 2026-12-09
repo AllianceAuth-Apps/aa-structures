@@ -1,3 +1,7 @@
+"""Define hooks for Alliance Auth like the sidebar menu entry."""
+
+from typing_extensions import override
+
 from django.utils.translation import gettext_lazy as _
 
 from allianceauth import hooks
@@ -9,6 +13,7 @@ from structures import __title__, urls
 class StructuresMenuItem(MenuItemHook):
     """This class ensures only authorized users will see the menu entry"""
 
+    @override
     def __init__(self):
         # setup menu entry for sidebar
         MenuItemHook.__init__(
@@ -19,6 +24,7 @@ class StructuresMenuItem(MenuItemHook):
             navactive=["structures:"],
         )
 
+    @override
     def render(self, request):
         if request.user.has_perm("structures.basic_access"):
             return MenuItemHook.render(self, request)
@@ -27,11 +33,13 @@ class StructuresMenuItem(MenuItemHook):
 
 @hooks.register("menu_item_hook")
 def register_menu():
+    """Register the sidebar menu entry."""
     return StructuresMenuItem()
 
 
 @hooks.register("url_hook")
 def register_urls():
+    """Register the URLs, keeping the status view public."""
     return UrlHook(
         urls,
         "structures",

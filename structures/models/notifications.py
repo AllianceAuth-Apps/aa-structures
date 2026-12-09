@@ -1,15 +1,13 @@
 """Notification related models for Structures."""
 
-# pylint: disable = duplicate-code
-
 import math
-from typing import Optional, Tuple, Union
 
 import dhooks_lite
 import yaml
 from multiselectfield import MultiSelectField
 from multiselectfield.utils import get_max_length
 from requests.exceptions import HTTPError
+from typing_extensions import override
 
 from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
@@ -73,7 +71,7 @@ class Webhook(WebhookBase):
             "Select which type of notifications should be forwarded to this webhook"
         ),
     )
-    language_code = models.CharField(
+    language_code = models.CharField(  # noqa: DJ001
         max_length=8,
         choices=LANGUAGES,
         default=None,
@@ -117,8 +115,7 @@ class Webhook(WebhookBase):
         return f"**{text}**" if text else ""
 
 
-# pylint: disable = too-many-public-methods
-class NotificationBase(models.Model):
+class NotificationBase(models.Model):  # noqa: PLR0904
     """Base model for a notification."""
 
     is_sent = models.BooleanField(
@@ -154,7 +151,9 @@ class NotificationBase(models.Model):
     class Meta:
         abstract = True
 
+    @override
     def __init__(self, *args, **kwargs) -> None:
+        """Overrides are set per instance, e.g. by fuel alerts."""
         super().__init__(*args, **kwargs)
         self._ping_type_override = None
         self._color_override = None
@@ -195,26 +194,26 @@ class NotificationBase(models.Model):
     @property
     def is_generated(self) -> bool:
         """Return True if this notification is generated, else False."""
-        raise NotImplementedError()
+        raise NotImplementedError
 
     @property
     def is_temporary(self) -> bool:
         """Return True if this is a temporary notification, else False."""
-        raise NotImplementedError()
+        raise NotImplementedError
 
     @property
-    def color_override(self) -> Optional[int]:
+    def color_override(self) -> int | None:
         """Return overridden color if set, else None."""
         return self._color_override
 
     @property
-    def ping_type_override(self) -> Optional[Webhook.PingType]:
+    def ping_type_override(self) -> Webhook.PingType | None:
         """Return overridden ping type if set, else None."""
         return self._ping_type_override
 
     def is_npc_attacking(self) -> bool:
         """Return True if this notification is about NPC attacking, else False."""
-        raise NotImplementedError()
+        raise NotImplementedError
 
     def parsed_text(self) -> dict:
         """Return parsed text of this notification."""
@@ -254,10 +253,10 @@ class NotificationBase(models.Model):
 
     def send_to_configured_webhooks(
         self,
-        ping_type_override: Optional[Union[Webhook.PingType, str]] = None,
+        ping_type_override: Webhook.PingType | str | None = None,
         use_color_override: bool = False,
-        color_override: Optional[int] = None,
-    ) -> Optional[bool]:
+        color_override: int | None = None,
+    ) -> bool | None:
         """Send this notification to all active webhooks which have this
         notification type configured
         and apply filter for NPC attacks and alliance level if needed.
@@ -437,7 +436,7 @@ class NotificationBase(models.Model):
         if "discord" not in app_labels():
             return ""
 
-        DiscordUser = self._import_discord()
+        DiscordUser = self._import_discord()  # noqa: N806
         groups = set(self.owner.ping_groups.all()) | set(webhook.ping_groups.all())
         content = ""
         for group in groups:
@@ -452,8 +451,8 @@ class NotificationBase(models.Model):
         return content
 
     def _generate_embed(
-        self, language_code: Optional[str]
-    ) -> Tuple[dhooks_lite.Embed, Optional[Webhook.PingType]]:
+        self, language_code: str | None
+    ) -> tuple[dhooks_lite.Embed, Webhook.PingType | None]:
         """Generates a Discord embed for this notification."""
         from structures.core.notification_embeds import NotificationBaseEmbed
 
@@ -469,7 +468,7 @@ class NotificationBase(models.Model):
 
         return DiscordUser
 
-    def _gen_avatar(self) -> Tuple[Optional[str], Optional[str]]:
+    def _gen_avatar(self) -> tuple[str | None, str | None]:
         if STRUCTURES_NOTIFICATION_SET_AVATAR:
             username = "Notifications"
             avatar_url = static_file_absolute_url("structures/img/structures_logo.png")
@@ -535,7 +534,7 @@ class Notification(NotificationBase):
         verbose_name=_("sender"),
     )
 
-    text = models.TextField(
+    text = models.TextField(  # noqa: DJ001
         null=True,
         default=None,
         blank=True,
@@ -551,20 +550,26 @@ class Notification(NotificationBase):
         verbose_name_plural = _("eve notifications")
         unique_together = (("notification_id", "owner"),)
 
+    @override
     def __init__(self, *args, **kwargs) -> None:
+        """Parse the YAML text once, since rendering needs it often."""
         super().__init__(*args, **kwargs)
         self._parsed_text = yaml.safe_load(self.text) if self.text else {}
 
+    @override
     def save(self, *args, **kwargs) -> None:
+        """Temporary notifications are generated on the fly and never stored."""
         if self.is_temporary:
             raise ValueError("Temporary notifications can not be saved")
         super().save(*args, **kwargs)
 
     @property
+    @override
     def is_temporary(self) -> bool:
         return self.notification_id == self.TEMPORARY_NOTIFICATION_ID
 
     @property
+    @override
     def is_generated(self) -> bool:
         return self.is_temporary
 
@@ -585,15 +590,15 @@ class Notification(NotificationBase):
         ]:
             parsed_text = self.parsed_text()
             corporation_id = None
-            if self.notif_type == NotificationType.STRUCTURE_UNDER_ATTACK:
-                if (
-                    "corpLinkData" in parsed_text
-                    and len(parsed_text["corpLinkData"]) >= 3
-                ):
-                    corporation_id = int(parsed_text["corpLinkData"][2])
-            if self.notif_type == NotificationType.ORBITAL_ATTACKED:
-                if "aggressorCorpID" in parsed_text:
-                    corporation_id = int(parsed_text["aggressorCorpID"])
+            if self.notif_type == NotificationType.STRUCTURE_UNDER_ATTACK and (
+                "corpLinkData" in parsed_text and len(parsed_text["corpLinkData"]) >= 3  # noqa: PLR2004
+            ):
+                corporation_id = int(parsed_text["corpLinkData"][2])
+            if (
+                self.notif_type == NotificationType.ORBITAL_ATTACKED
+                and "aggressorCorpID" in parsed_text
+            ):
+                corporation_id = int(parsed_text["aggressorCorpID"])
             if corporation_id:
                 corporation = EveEntity(
                     category=EveEntity.CATEGORY_CORPORATION, id=corporation_id
@@ -678,6 +683,7 @@ class GeneratedNotification(NotificationBase):
         verbose_name = _("generated notification")
         verbose_name_plural = _("generated  notifications")
 
+    @override
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self._parsed_text = self.details
@@ -688,13 +694,16 @@ class GeneratedNotification(NotificationBase):
         return self.pk
 
     @property
+    @override
     def is_temporary(self) -> bool:
         return False
 
     @property
+    @override
     def is_generated(self) -> bool:
         return True
 
+    @override
     def is_npc_attacking(self) -> bool:
         return False
 
@@ -735,11 +744,11 @@ class BaseFuelAlertConfig(models.Model):
 
     def send_new_notifications(self, force: bool = False) -> None:
         """Send new fuel notifications based on this config."""
-        raise NotImplementedError()
+        raise NotImplementedError
 
     def relevant_webhooks(self) -> models.QuerySet:
         """Webhooks relevant for processing fuel notifications based on this config."""
-        raise NotImplementedError()
+        raise NotImplementedError
 
 
 class FuelAlertConfig(BaseFuelAlertConfig):
@@ -763,7 +772,24 @@ class FuelAlertConfig(BaseFuelAlertConfig):
         verbose_name = _("structure fuel alert config")
         verbose_name_plural = _("structure fuel alert configs")
 
+    @override
+    def save(self, *args, **kwargs) -> None:
+        """Reset existing alerts when the timing changed, so they are sent again."""
+        try:
+            old_instance = FuelAlertConfig.objects.get(pk=self.pk)
+        except FuelAlertConfig.DoesNotExist:
+            old_instance = None
+        super().save(*args, **kwargs)
+        if old_instance and (
+            old_instance.start != self.start
+            or old_instance.end != self.end
+            or old_instance.repeat != self.repeat
+        ):
+            self.structure_fuel_alerts.all().delete()
+
+    @override
     def clean(self) -> None:
+        """Validate the timing and that it does not overlap with other configs."""
         if self.start is None or self.end is None or self.repeat is None:  # Fixes #83
             return  # these will be caught by the form validation later
         if self.start <= self.end:
@@ -785,19 +811,6 @@ class FuelAlertConfig(BaseFuelAlertConfig):
                         "existing configuration."
                     )
                 )
-
-    def save(self, *args, **kwargs) -> None:
-        try:
-            old_instance = FuelAlertConfig.objects.get(pk=self.pk)
-        except FuelAlertConfig.DoesNotExist:
-            old_instance = None
-        super().save(*args, **kwargs)
-        if old_instance and (
-            old_instance.start != self.start
-            or old_instance.end != self.end
-            or old_instance.repeat != self.repeat
-        ):
-            self.structure_fuel_alerts.all().delete()
 
     def send_new_notifications(self, force: bool = False) -> None:
         """Send new fuel notifications based on this config."""
@@ -860,7 +873,9 @@ class JumpFuelAlertConfig(BaseFuelAlertConfig):
         verbose_name = _("jump fuel alert config")
         verbose_name_plural = _("jump fuel alert configs")
 
+    @override
     def save(self, *args, **kwargs) -> None:
+        """Reset existing alerts when the threshold changed, so they are sent again."""
         try:
             old_instance = JumpFuelAlertConfig.objects.get(pk=self.pk)
         except JumpFuelAlertConfig.DoesNotExist:
@@ -905,7 +920,7 @@ class BaseFuelAlert(models.Model):
 
     def send_generated_notification(self):
         """Send a generated notification."""
-        raise NotImplementedError()
+        raise NotImplementedError
 
 
 class FuelAlert(BaseFuelAlert):
@@ -942,6 +957,7 @@ class FuelAlert(BaseFuelAlert):
     def __str__(self) -> str:
         return f"{self.structure}-{self.config}-{self.hours}"
 
+    @override
     def send_generated_notification(self):
         notif_type = (
             NotificationType.TOWER_RESOURCE_ALERT_MSG
@@ -981,6 +997,7 @@ class JumpFuelAlert(BaseFuelAlert):
     def __str__(self) -> str:
         return f"{self.structure}-{self.config}"
 
+    @override
     def send_generated_notification(self) -> None:
         notif = Notification.create_from_structure(
             structure=self.structure,

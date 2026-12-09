@@ -1,4 +1,4 @@
-from typing import NamedTuple, Optional
+from typing import NamedTuple
 
 from eveuniverse.models import EveType
 
@@ -28,7 +28,7 @@ class TestStarbases(NoSocketsTestCase):
     def test_starbase_fuel_consumption_per_hour(self):
         class Case(NamedTuple):
             eve_type: EveType
-            want: Optional[int]
+            want: int | None
 
         cases = [
             Case(
@@ -53,7 +53,7 @@ class TestStarbases(NoSocketsTestCase):
     def test_starbase_size(self):
         class Case(NamedTuple):
             eve_type: EveType
-            want: Optional[starbases.StarbaseSize]
+            want: starbases.StarbaseSize | None
 
         cases = [
             Case(

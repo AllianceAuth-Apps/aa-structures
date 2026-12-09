@@ -1,9 +1,6 @@
 """Dispatcher for all embeds."""
 
-# pylint: disable=missing-class-docstring
-
 import re
-from typing import Optional
 
 import dhooks_lite
 
@@ -58,7 +55,7 @@ class NotificationBaseEmbed:
         return self._notification
 
     @property
-    def ping_type(self) -> Optional[Webhook.PingType]:
+    def ping_type(self) -> Webhook.PingType | None:
         """Return Ping Type of the related notification."""
         return self._ping_type
 
@@ -181,7 +178,6 @@ class NotificationBaseEmbed:
             thumbnail=self._thumbnail,
         )
 
-    # pylint: disable = too-many-locals
     @staticmethod
     def create(notif: "NotificationBase") -> "NotificationBaseEmbed":
         """Creates a new instance of the respective subclass for given Notification."""
@@ -281,7 +277,7 @@ class NotificationBaseEmbed:
         if not isinstance(notif, NotificationBase):
             raise TypeError("notification must be of type NotificationBase")
 
-        NT = NotificationType
+        NT = NotificationType  # noqa: N806
         notif_type_2_class = {
             # Billing
             NT.BILLING_BILL_OUT_OF_MONEY_MSG: NotificationBillingBillOutOfMoneyMsg,

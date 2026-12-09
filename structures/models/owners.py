@@ -1,14 +1,15 @@
 """Owner related models for Structures."""
 
-# pylint: disable = duplicate-code,too-many-lines
-
 import datetime as dt
 import json
 import os
 import re
+from collections.abc import Iterable
 from email.utils import format_datetime, parsedate_to_datetime
 from http import HTTPStatus
-from typing import Any, Iterable, List, Optional
+from typing import Any
+
+from typing_extensions import override
 
 from django.contrib.auth.models import Group, User
 from django.core.exceptions import ObjectDoesNotExist
@@ -63,8 +64,11 @@ from structures.providers import esi
 
 logger = get_extension_logger(__name__)
 
+# items closer than this to a starbase in meters are assumed to belong to it
+STARBASE_ITEM_MAX_DISTANCE = 100_000
 
-class General(models.Model):
+
+class General(models.Model):  # noqa: DJ008
     """Meta model for global app permissions"""
 
     class Meta:
@@ -84,7 +88,7 @@ class General(models.Model):
         )
 
 
-class Owner(models.Model):
+class Owner(models.Model):  # noqa: PLR0904
     """A corporation that owns structures"""
 
     class RotateCharactersType(models.TextChoices):
@@ -230,7 +234,9 @@ class Owner(models.Model):
             f"{self.__class__.__name__}(pk={self.pk}, corporation='{self.corporation}')"
         )
 
+    @override
     def save(self, *args, **kwargs) -> None:
+        """Ensure only one owner per alliance is the alliance main."""
         if self.is_alliance_main:
             Owner.objects.filter(
                 corporation__alliance_id=self.corporation.alliance_id
@@ -461,7 +467,7 @@ class Owner(models.Model):
 
     def fetch_token(
         self,
-        rotate_characters: Optional[RotateCharactersType] = None,
+        rotate_characters: RotateCharactersType | None = None,
         ignore_schedule: bool = False,
     ) -> Token:
         """Fetch a valid token for the owner and return it.
@@ -539,7 +545,7 @@ class Owner(models.Model):
         message = f"{self}: Failed to {action} from ESI with token {token} due to {ex}"
         logger.warning(message, exc_info=True)
 
-    def update_structures_esi(self, user: Optional[User] = None):
+    def update_structures_esi(self, user: User | None = None):
         """Updates all structures from ESI."""
         token = self.fetch_token(rotate_characters=self.RotateCharactersType.STRUCTURES)
         is_ok = self._fetch_upwell_structures(token)
@@ -638,7 +644,7 @@ class Owner(models.Model):
         return is_ok
 
     def _fetch_universe_infos_for_structures(
-        self, token: Token, structures: List[dict]
+        self, token: Token, structures: list[dict]
     ) -> bool:
         count = 0
         existing_names = dict(
@@ -685,7 +691,7 @@ class Owner(models.Model):
         )
         return count == len(structures)
 
-    def _store_structure_updates(self, structures: List[dict]) -> bool:
+    def _store_structure_updates(self, structures: list[dict]) -> bool:
         count = 0
         for s in structures:
             try:
@@ -750,9 +756,7 @@ class Owner(models.Model):
             pocos = esi.client.Planetary_Interaction.GetCorporationsCorporationIdCustomsOffices(
                 corporation_id=self.corporation.corporation_id,
                 token=token,
-            ).results(
-                use_etag=False
-            )
+            ).results(use_etag=False)
 
             if not pocos:
                 logger.info("%s: No custom offices retrieved from ESI", self)
@@ -846,7 +850,11 @@ class Owner(models.Model):
                 planet_id = None
 
             reinforce_exit_start = dt.datetime(
-                year=2000, month=1, day=1, hour=poco.reinforce_exit_start
+                year=2000,
+                month=1,
+                day=1,
+                hour=poco.reinforce_exit_start,
+                tzinfo=dt.timezone.utc,
             )
             reinforce_hour = reinforce_exit_start + dt.timedelta(hours=1)
             structure = {
@@ -975,7 +983,7 @@ class Owner(models.Model):
 
     def _convert_starbases_to_structures(
         self, starbases_data, names, locations
-    ) -> List[dict]:
+    ) -> list[dict]:
         structures = []
         for structure_id, starbase in starbases_data.items():
             try:
@@ -1074,7 +1082,7 @@ class Owner(models.Model):
         self.notification_set.add_or_remove_timers()
         self.generatednotification_set.add_or_remove_timers()
 
-    def fetch_notifications_esi(self, user: Optional[User] = None) -> None:
+    def fetch_notifications_esi(self, user: User | None = None) -> None:
         """Fetch notifications for this owner from ESI and process them."""
         notifications_count_all = 0
         token = self.fetch_token(
@@ -1102,7 +1110,7 @@ class Owner(models.Model):
                 user=user,
             )
 
-    def _fetch_notifications_from_esi(self, token: Token) -> List[dict]:
+    def _fetch_notifications_from_esi(self, token: Token) -> list[dict]:
         """fetching all notifications from ESI for current owner"""
         notifications = esi.client.Character.GetCharactersCharacterIdNotifications(
             character_id=token.character_id, token=token
@@ -1208,7 +1216,7 @@ class Owner(models.Model):
                     refinery.eve_moon = eve_moon
                     refinery.save()
 
-    def send_new_notifications(self, user: Optional[User] = None):
+    def send_new_notifications(self, user: User | None = None):
         """Forward all new notification of this owner to configured webhooks."""
         notifications_count = 0
         cutoff_dt_for_stale = now() - dt.timedelta(
@@ -1254,10 +1262,7 @@ class Owner(models.Model):
             )
 
     def _send_report_to_user(self, topic: str, topic_count: int, user: User):
-        message_details = "%(count)s %(topic)s synced." % {
-            "count": topic_count,
-            "topic": topic,
-        }
+        message_details = f"{topic_count} {topic} synced."
         message = _(
             "Syncing of %(topic)s for %(owner)s %(result)s.\n %(message_details)s"
         ) % {
@@ -1286,7 +1291,7 @@ class Owner(models.Model):
         ) as file:
             json.dump(data, file, cls=DjangoJSONEncoder, sort_keys=True, indent=4)
 
-    def update_asset_esi(self, user: Optional[User] = None):
+    def update_asset_esi(self, user: User | None = None):
         """Update assets from ESI."""
         token = self.fetch_token()
         assets_data = self._fetch_owner_assets_from_esi(token)
@@ -1316,7 +1321,7 @@ class Owner(models.Model):
         assets = {obj.item_id: obj.model_dump() for obj in assets_raw}
         locations = self._fetch_locations_for_assets(assets.keys(), token)
         for item_id, asset in assets.items():
-            asset["position"] = locations[item_id] if item_id in locations else None
+            asset["position"] = locations.get(item_id)
         return assets
 
     def _store_items_for_upwell_structures(self, assets_data: dict):
@@ -1337,7 +1342,7 @@ class Owner(models.Model):
         structure: Structure
         for structure in self.structures.all():
             structure_items = []
-            if structure.id in assets_in_structures.keys():
+            if structure.id in assets_in_structures:
                 structure_assets = assets_in_structures[structure.id]
                 has_fitting = any(
                     True
@@ -1355,10 +1360,10 @@ class Owner(models.Model):
                 structure.has_core = has_core
                 structure.save()
 
-                for asset in structure_assets.values():
-                    structure_items.append(
-                        StructureItem.from_esi_asset(asset, structure)
-                    )
+                structure_items.extend(
+                    StructureItem.from_esi_asset(asset, structure)
+                    for asset in structure_assets.values()
+                )
 
             structure.update_items(structure_items)
             structure.reevaluate_jump_fuel_alerts()
@@ -1387,7 +1392,7 @@ class Owner(models.Model):
                         item["position"]["y"],
                         item["position"]["z"],
                     )
-                    < 100_000
+                    < STARBASE_ITEM_MAX_DISTANCE
                 ):
                     structure_items.append(
                         StructureItem.from_esi_asset(item, structure)
@@ -1404,17 +1409,16 @@ class Owner(models.Model):
             and item["is_singleton"]
             and item["position"]
         }
-        structures = []
-        for item in skyhooks.values():
-            structures.append(
-                {
-                    "corporation_id": self.corporation.corporation_id,
-                    "type_id": item["type_id"],
-                    "position": item["position"],
-                    "structure_id": item["item_id"],
-                    "system_id": item["location_id"],
-                }
-            )
+        structures = [
+            {
+                "corporation_id": self.corporation.corporation_id,
+                "type_id": item["type_id"],
+                "position": item["position"],
+                "structure_id": item["item_id"],
+                "system_id": item["location_id"],
+            }
+            for item in skyhooks.values()
+        ]
 
         for s in structures:
             Structure.objects.update_or_create_from_dict(s, self)
@@ -1425,7 +1429,7 @@ class Owner(models.Model):
         )
 
     @staticmethod
-    def esi_scopes() -> List[str]:
+    def esi_scopes() -> list[str]:
         """Return all required ESI scopes."""
         scopes = [
             "esi-corporations.read_structures.v1",
@@ -1539,7 +1543,7 @@ class OwnerCharacter(models.Model):
         """Return character ID of this character."""
         return self.character_ownership.character.character_id
 
-    def valid_token(self) -> Optional[Token]:
+    def valid_token(self) -> Token | None:
         """Provide a valid token or None if none can be found."""
         return (
             Token.objects.filter(

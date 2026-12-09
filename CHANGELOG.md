@@ -133,13 +133,13 @@ Please update the values for `'schedule'` of Structures' periodic tasks in your 
 The new default configuration looks like this:
 
 ```python
-CELERYBEAT_SCHEDULE['structures_update_all_structures'] = {
-    'task': 'structures.tasks.update_all_structures',
-    'schedule': 1800,
+CELERYBEAT_SCHEDULE["structures_update_all_structures"] = {
+    "task": "structures.tasks.update_all_structures",
+    "schedule": 1800,
 }
-CELERYBEAT_SCHEDULE['structures_fetch_all_notifications'] = {
-    'task': 'structures.tasks.fetch_all_notifications',
-    'schedule': 300,
+CELERYBEAT_SCHEDULE["structures_fetch_all_notifications"] = {
+    "task": "structures.tasks.fetch_all_notifications",
+    "schedule": 300,
 }
 ```
 
@@ -253,9 +253,7 @@ This release requires Alliance Auth 4.0 or greater.
 - The [service monitoring](https://aa-structures.readthedocs.io/en/latest/operations.html#service-monitoring) feature is now using a new approach to make it's page accessible for monitoring tools. If you are using this feature please add the following to your local settings:
 
 ```python
-APPS_WITH_PUBLIC_VIEWS = [
-    "structures"
-]
+APPS_WITH_PUBLIC_VIEWS = ["structures"]
 ```
 
 - Service monitoring will no longer consider inactive owners in their status reporting

@@ -1,7 +1,6 @@
 """Helpers for generating embeds."""
 
 import datetime as dt
-from typing import Optional
 
 import humanize
 
@@ -17,14 +16,15 @@ from structures.models import Webhook
 def convert_to_naive_datetime(value: dt.datetime) -> dt.datetime:
     """Convert aware datetime to naive datetime and passthrough any other type."""
     if value.tzinfo is not None:
-        value = dt.datetime.fromtimestamp(value.timestamp())
+        value = dt.datetime.fromtimestamp(value.timestamp())  # noqa: DTZ006
     return value
 
 
-def timeuntil(to_date: dt.datetime, from_date: Optional[dt.datetime] = None) -> str:
+def timeuntil(to_date: dt.datetime, from_date: dt.datetime | None = None) -> str:
     """Render timeuntil template tag for given datetime to string."""
     if not from_date:
         from_date = now()
+    # TODO: Work with aware datetimes directly and remove convert_to_naive_datetime
     to_date_naive = convert_to_naive_datetime(to_date)
     from_date_naive = convert_to_naive_datetime(from_date)
     return humanize.naturaltime(to_date_naive, when=from_date_naive)

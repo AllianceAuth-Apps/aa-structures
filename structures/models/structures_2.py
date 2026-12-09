@@ -1,7 +1,7 @@
 """Models related to Structure."""
 
 import datetime as dt
-from typing import NamedTuple, Optional
+from typing import NamedTuple
 
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -30,11 +30,7 @@ class StructureService(models.Model):
         def from_esi_name(cls, esi_state_name: str) -> "StructureService.State":
             """Return matching state for given ESI state name."""
             states_esi_map = {"offline": cls.OFFLINE, "online": cls.ONLINE}
-            return (
-                states_esi_map[esi_state_name]
-                if esi_state_name in states_esi_map
-                else cls.OFFLINE
-            )
+            return states_esi_map.get(esi_state_name, cls.OFFLINE)
 
     structure = models.ForeignKey(
         Structure,
@@ -250,7 +246,7 @@ class StarbaseDetail(models.Model):
     def __str__(self) -> str:
         return str(self.structure)
 
-    def calc_fuel_expires(self) -> Optional[dt.datetime]:
+    def calc_fuel_expires(self) -> dt.datetime | None:
         """Estimate when fuel will expire for this starbase.
 
         Estimate will vary due to server caching of remaining fuel blocks.

@@ -6,7 +6,6 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("structures", "0006_add_ownercharacter_disabled"),
     ]

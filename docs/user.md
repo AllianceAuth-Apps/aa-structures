@@ -228,10 +228,7 @@ The monitoring route is: `[your AA URL]/structures/service_status`
 To make this page accessible for monitoring tools you need to enable public views for the structures app in your local settings. Example:
 
 ```Python
-APPS_WITH_PUBLIC_VIEWS = [
-    "structures"
-]
-
+APPS_WITH_PUBLIC_VIEWS = ["structures"]
 ```
 
 Status | HTTP code | Text | Condition

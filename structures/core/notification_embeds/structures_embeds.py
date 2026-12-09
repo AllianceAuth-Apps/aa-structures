@@ -1,7 +1,5 @@
 """Upwell structures embeds."""
 
-# pylint: disable=missing-class-docstring
-
 from collections import namedtuple
 
 import dhooks_lite
@@ -298,8 +296,7 @@ class NotificationStructureReinforceChange(NotificationBaseEmbed):
         self._title = _("Structure reinforcement time changed")
         change_effective = ldap_time_2_datetime(self._data["timestamp"])
         self._description = _(
-            "Reinforcement hour has been changed to %s "
-            "for the following structures:\n"
+            "Reinforcement hour has been changed to %s for the following structures:\n"
         ) % Webhook.text_bold(self._data["hour"])
         for structure_info in all_structure_info:
             if eve_solar_system := structure_info.eve_solar_system:

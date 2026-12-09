@@ -2,7 +2,6 @@
 
 import math
 from enum import IntEnum, auto
-from typing import Optional
 
 from eveuniverse.models import EveType
 
@@ -37,7 +36,7 @@ def starbase_size(eve_type: EveType) -> StarbaseSize:
     return StarbaseSize.LARGE
 
 
-def fuel_per_hour(eve_type: EveType) -> Optional[int]:
+def fuel_per_hour(eve_type: EveType) -> int | None:
     """Calculate the number of fuel blocks consumed per hour.
 
     Return None if not a starbase.

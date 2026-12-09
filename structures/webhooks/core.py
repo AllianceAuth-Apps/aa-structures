@@ -2,12 +2,13 @@
 
 import json
 from time import sleep
-from typing import List, Optional, Tuple
 from urllib.parse import urlparse
 
 import dhooks_lite
-from requests.exceptions import ConnectionError, HTTPError, Timeout, TooManyRedirects
+from requests.exceptions import ConnectionError as RequestsConnectionError
+from requests.exceptions import HTTPError, Timeout, TooManyRedirects
 from simple_mq import SimpleMQ
+from typing_extensions import override
 
 from django.contrib.auth.models import User
 
@@ -32,7 +33,9 @@ class DiscordWebhookMixin:
     # this needs to be >= 1 to prevent 429 Too Many Request errors
     SEND_DELAY = 2
 
+    @override
     def __init__(self, *args, **kwargs) -> None:
+        """Each webhook has its own message queues in Redis."""
         super().__init__(*args, **kwargs)
         redis_client = get_redis_client()
         self._main_queue = SimpleMQ(redis_client, f"{__title__}_webhook_{self.pk}_main")
@@ -62,14 +65,13 @@ class DiscordWebhookMixin:
 
         return counter
 
-    # pylint: disable = too-many-positional-arguments, too-many-arguments
     def send_message(
         self,
-        content: Optional[str] = None,
-        embeds: Optional[List[dhooks_lite.Embed]] = None,
-        tts: Optional[bool] = None,
-        username: Optional[str] = None,
-        avatar_url: Optional[str] = None,
+        content: str | None = None,
+        embeds: list[dhooks_lite.Embed] | None = None,
+        tts: bool | None = None,
+        username: str | None = None,
+        avatar_url: str | None = None,
     ) -> int:
         """Adds Discord message to queue for later sending
 
@@ -161,7 +163,7 @@ class DiscordWebhookMixin:
                 avatar_url=message.get("avatar_url"),
                 wait_for_response=True,
             )
-        except (ConnectionError, Timeout, TooManyRedirects) as ex:
+        except (RequestsConnectionError, Timeout, TooManyRedirects) as ex:
             logger.warning(
                 "Webhook %s: Network error while sending message to Discord: %s",
                 self,
@@ -186,9 +188,9 @@ class DiscordWebhookMixin:
     @classmethod
     def create_link(cls, name: str, url: str) -> str:
         """creates a link for messages of this webhook"""
-        return f"[{str(name)}]({str(url)})"
+        return f"[{name!s}]({url!s})"
 
-    def send_test_message(self, user: Optional[User] = None) -> Tuple[str, bool]:
+    def send_test_message(self, user: User | None = None) -> tuple[str, bool]:
         """Sends a test notification to this webhook and returns send report"""
         user_text = f" sent by **{user}**" if user else ""
         message = {

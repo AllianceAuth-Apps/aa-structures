@@ -1,4 +1,3 @@
-# flake8: noqa
 """
 this scripts create a test owner and adds test notifications to it
 """

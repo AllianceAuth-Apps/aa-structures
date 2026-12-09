@@ -3,10 +3,10 @@ from random import randrange
 
 def get_random_subset(lst: list, max_members: int) -> list:
     lst2 = lst.copy()
-    subset = list()
+    subset = []
     max_members = min(max_members, len(lst))
 
-    for x in range(randrange(max_members) + 1):
+    for _ in range(randrange(max_members) + 1):
         m = lst2.pop(randrange(len(lst2)))
         subset.append(m)
 

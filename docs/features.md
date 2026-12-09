@@ -4,12 +4,14 @@ This page shows the main features of Structures. Click on a screenshot to see it
 
 ## Structure list
 
-A list of all structures owned by your corporations, automatically synced with the game server. It includes Upwell structures, customs offices, starbases (POSes) and jump gates.
+A list of all structures owned by your corporations, automatically synced with the game server. It includes Upwell structures, customs offices, skyhooks, starbases (POSes) and jump gates.
 
 ```{image} /_static/img/structure_list.png
 :alt: structure list
 :target: _static/img/structure_list.png
 ```
+
+For Upwell structures, starbases and jump gates, the list also shows when they run out of fuel and their current state. Reinforced structures are highlighted in red. For Upwell structures you can also see the [power mode](user.md#power-modes).
 
 [Permissions](operations.md#permissions) define which structures a user can see, based on their corporation and alliance. You can organize and filter structures with your own [tags](user.md#structure-tags).
 
@@ -44,6 +46,10 @@ The fuel, modules and configuration of a starbase:
 :target: _static/img/starbase_details.png
 ```
 
+## Statistics
+
+A summary of how many structures of each type every corporation owns, e.g. citadels, refineries and customs offices.
+
 ## Notifications on Discord
 
 Structures forwards notifications from the game to Discord channels:
@@ -57,13 +63,18 @@ These categories are supported:
 
 - Upwell structures
 - Customs offices
+- Skyhooks
 - Starbases
 - Moon mining
 - Sovereignty
 - Wars
+- Bills
+- Corporation projects
 - Corporation membership changes
 
-You can configure [who gets pinged](user.md#message-rendering-and-pinging-on-discord), and add [more sync characters](user.md#multiple-sync-characters) to get notifications faster.
+You decide which notifications go to which channel: each Discord webhook has its own list of notification types, and you can assign webhooks to corporations or to individual structures.
+
+You can also configure [who gets pinged](user.md#message-rendering-and-pinging-on-discord), and add [more sync characters](user.md#multiple-sync-characters) to get notifications faster.
 
 In addition, the app generates its own notifications:
 

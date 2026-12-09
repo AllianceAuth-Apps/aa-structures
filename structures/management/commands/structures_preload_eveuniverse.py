@@ -1,5 +1,7 @@
 """Command to preload eveuniverse object for migration to Structures 2."""
 
+from typing_extensions import override
+
 from django.core.management.base import BaseCommand, CommandError
 from eveuniverse.models import EveEntity, EveMoon, EvePlanet, EveSolarSystem, EveType
 
@@ -12,8 +14,11 @@ logger = get_extension_logger(__name__)
 
 
 class Command(BaseCommand):
+    """Preload missing eveuniverse objects for migrating to eveuniverse with release 2."""
+
     help = "Preload missing eveuniverse objects in preparation for migrating to eveuniverse with release 2."
 
+    @override
     def handle(self, *args, **options):
         if not fetch_esi_status().is_ok:
             raise CommandError("ESI currently not available. Aborting.")
@@ -28,28 +33,28 @@ class Command(BaseCommand):
             (StructureItem, "eve_type", EveType),
         ]
         for (
-            StructuresModel,
+            structures_model,
             structures_field,
-            EveuniverseModel,
+            eveuniverse_model,
         ) in models_map:
             ids_target = {
                 value
-                for value in StructuresModel.objects.values_list(
+                for value in structures_model.objects.values_list(
                     f"{structures_field}_id", flat=True
                 )
                 if value is not None
             }
-            ids_current = set(EveuniverseModel.objects.values_list("id", flat=True))
+            ids_current = set(eveuniverse_model.objects.values_list("id", flat=True))
             ids_diff = ids_target.difference(ids_current)
             if ids_diff:
-                logger.info("%s: Missing IDs: %s", StructuresModel.__name__, ids_diff)
+                logger.info("%s: Missing IDs: %s", structures_model.__name__, ids_diff)
                 self.stdout.write(
-                    f"{StructuresModel.__name__}: Need to fetch {len(ids_diff)} "
+                    f"{structures_model.__name__}: Need to fetch {len(ids_diff)} "
                     "missing object(s) from ESI."
                 )
             else:
-                logger.info("%s: No missing IDs", StructuresModel.__name__)
-                self.stdout.write(f"{StructuresModel.__name__}: OK")
-            EveuniverseModel.objects.bulk_get_or_create_esi(ids=ids_target)
+                logger.info("%s: No missing IDs", structures_model.__name__)
+                self.stdout.write(f"{structures_model.__name__}: OK")
+            eveuniverse_model.objects.bulk_get_or_create_esi(ids=ids_target)
         logger.info("Preloading eveuniverse objects completed")
         self.stdout.write(self.style.SUCCESS("DONE"))

@@ -1,5 +1,7 @@
 """Command to update planets for all known POCOs."""
 
+from typing_extensions import override
+
 from django.core.management.base import BaseCommand
 from eveuniverse.models import EveSolarSystem
 
@@ -12,8 +14,11 @@ logger = get_extension_logger(__name__)
 
 
 class Command(BaseCommand):
+    """Update planets for all known POCOs."""
+
     help = "Update planets for all known POCOs."
 
+    @override
     def handle(self, *args, **options):
         solar_system_ids = set(
             Structure.objects.filter(eve_type_id=EveTypeId.CUSTOMS_OFFICE).values_list(

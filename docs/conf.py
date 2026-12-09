@@ -1,3 +1,5 @@
+"""Sphinx configuration for the Structures docs."""
+
 # Configuration file for the Sphinx documentation builder.
 #
 # This file only contains a selection of the most common options. For a full
@@ -7,7 +9,7 @@
 import os
 import sys
 
-import sphinx_rtd_theme  # noqa
+import sphinx_rtd_theme  # noqa: F401
 
 # -- Path setup --------------------------------------------------------------
 

@@ -1,4 +1,3 @@
-# flake8: noqa
 """Script for creating generated notifications for testing."""
 
 import os

@@ -1,7 +1,5 @@
 """Managers for webhooks."""
 
-# pylint: disable=missing-class-docstring
-
 from django.db import models
 
 from allianceauth.services.hooks import get_extension_logger
@@ -10,6 +8,8 @@ logger = get_extension_logger(__name__)
 
 
 class WebhookBaseManager(models.Manager):
+    """Base manager for webhooks, which sends their queued messages."""
+
     def send_queued_messages_for_webhook(self, webhook_pk: int) -> None:
         """sends all currently queued messages to given webhook
 

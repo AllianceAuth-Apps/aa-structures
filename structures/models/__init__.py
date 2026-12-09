@@ -1,3 +1,5 @@
+"""Models for Structures."""
+
 from structures.models.eveuniverse import EveSovereigntyMap, EveSpaceType
 from structures.models.notifications import (
     FuelAlert,
@@ -19,10 +21,16 @@ from structures.models.structures_2 import (
 )
 
 __all__ = [
-    "Owner",
-    "OwnerCharacter",
     "EveSovereigntyMap",
     "EveSpaceType",
+    "FuelAlert",
+    "FuelAlertConfig",
+    "GeneratedNotification",
+    "JumpFuelAlert",
+    "JumpFuelAlertConfig",
+    "Notification",
+    "Owner",
+    "OwnerCharacter",
     "PocoDetails",
     "StarbaseDetail",
     "StarbaseDetailFuel",
@@ -30,12 +38,6 @@ __all__ = [
     "StructureItem",
     "StructureService",
     "StructureTag",
-    "FuelAlert",
-    "FuelAlertConfig",
-    "GeneratedNotification",
-    "JumpFuelAlert",
-    "JumpFuelAlertConfig",
-    "Notification",
     "Webhook",
     "get_default_notification_types",
 ]

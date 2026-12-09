@@ -2,8 +2,8 @@
 
 import functools
 from collections import defaultdict
+from collections.abc import Sequence
 from enum import Enum, IntEnum
-from typing import Dict, Sequence, Set, Union
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -196,7 +196,7 @@ def structure_list_data(request: HttpRequest, selection: str) -> JsonResponse:
 
 
 def _structures_query(
-    user: User, selection: Union[StructureSelection, str], tag_names: Set[str]
+    user: User, selection: StructureSelection | str, tag_names: set[str]
 ):
     """Return query for a variant and user and active tags."""
     structures_qs: QuerySet = (
@@ -237,7 +237,7 @@ def _structures_query(
     return structures_qs
 
 
-def _current_tags(request) -> Set[str]:
+def _current_tags(request) -> set[str]:
     """Return currently enabled tags."""
     tags_raw = request.GET.get(QUERY_PARAM_TAGS)
     tags = tags_raw.split(",") if tags_raw else []
@@ -248,6 +248,7 @@ class FakeEveType:
     """A faked eve type."""
 
     def __init__(self, id, name):
+        """Mimic the EveType attributes the asset list uses."""
         self.id = id
         self.name = name
         self.profile_url = ""
@@ -261,6 +262,7 @@ class FakeAsset:
     """Fake asset object for showing additional information in the asset list."""
 
     def __init__(self, name, quantity, eve_type_id):
+        """Mimic the asset attributes the asset list uses."""
         self.name = name
         self.quantity = quantity
         self.eve_type_id = eve_type_id
@@ -291,7 +293,7 @@ class Slot(IntEnum):
             my_id = id_map[Slot(self.value)]
         except KeyError:
             return ""
-        if slot_num > 5 and self.value == self.SERVICE:
+        if slot_num > 5 and self.value == self.SERVICE:  # noqa: PLR2004
             slot_num = 0
         return static(f"structures/img/panel/{slot_num}{my_id}.png")
 
@@ -530,7 +532,7 @@ def starbase_detail(request: HttpRequest, structure_id: int):
     assets = defaultdict(int)
     for item in structure.items.select_related("eve_type"):
         assets[item.eve_type_id] += item.quantity
-    eve_types: Dict[int, EveType] = EveType.objects.in_bulk(id_list=assets.keys())
+    eve_types: dict[int, EveType] = EveType.objects.in_bulk(id_list=assets.keys())
     modules = sorted(
         [
             {"eve_type": eve_types.get(eve_type_id), "quantity": quantity}
@@ -623,8 +625,7 @@ def add_structure_owner(request: HttpRequest, token: Token):
             with translation.override(STRUCTURES_DEFAULT_LANGUAGE):
                 notify_admins(
                     message=_(
-                        "%(corporation)s was added as new "
-                        "structure owner by %(user)s."
+                        "%(corporation)s was added as new structure owner by %(user)s."
                     )
                     % {"corporation": owner, "user": request.user.username},
                     title=_("%s: Structure owner added: %s") % (__title__, owner),

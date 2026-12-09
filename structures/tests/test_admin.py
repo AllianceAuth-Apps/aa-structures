@@ -45,7 +45,7 @@ from structures.tests.testdata.factories import (
 MODULE_PATH = "structures.admin"
 
 
-class MockRequest(object):
+class MockRequest:
     def __init__(self, user=None):
         self.user = user
 
@@ -67,7 +67,7 @@ class TestFuelNotificationConfigAdminView(TestCase):
         # when
         response = self.client.post(
             reverse("admin:structures_fuelalertconfig_add"),
-            data={**self.defaults, **{"start": 12, "end": 5, "repeat": 2}},
+            data={**self.defaults, "start": 12, "end": 5, "repeat": 2},
         )
         # then
         self.assertRedirects(
@@ -82,7 +82,7 @@ class TestFuelNotificationConfigAdminView(TestCase):
         # when
         response = self.client.post(
             reverse("admin:structures_fuelalertconfig_change", args=[config.pk]),
-            data={**self.defaults, **{"start": 48, "end": 0, "repeat": 2}},
+            data={**self.defaults, "start": 48, "end": 0, "repeat": 2},
         )
         # then
         self.assertRedirects(
@@ -101,7 +101,7 @@ class TestFuelNotificationConfigAdminView(TestCase):
         # when
         response = self.client.post(
             reverse("admin:structures_fuelalertconfig_change", args=[config.pk]),
-            data={**self.defaults, **{"start": 48, "end": 0, "repeat": 2}},
+            data={**self.defaults, "start": 48, "end": 0, "repeat": 2},
         )
         # then
         self.assertRedirects(
@@ -122,7 +122,10 @@ class TestFuelNotificationConfigAdminView(TestCase):
             reverse("admin:structures_fuelalertconfig_change", args=[config.pk]),
             data={
                 **self.defaults,
-                **{"start": 48, "end": 24, "repeat": 12, "is_enabled": False},
+                "start": 48,
+                "end": 24,
+                "repeat": 12,
+                "is_enabled": False,
             },
         )
         # then
@@ -137,7 +140,7 @@ class TestFuelNotificationConfigAdminView(TestCase):
         # when
         response = self.client.post(
             reverse("admin:structures_fuelalertconfig_add"),
-            data={**self.defaults, **{"start": 1, "end": 2, "repeat": 1}},
+            data={**self.defaults, "start": 1, "end": 2, "repeat": 1},
         )
         # then
         self.assertEqual(response.status_code, 200)
@@ -150,7 +153,7 @@ class TestFuelNotificationConfigAdminView(TestCase):
         # when
         response = self.client.post(
             reverse("admin:structures_fuelalertconfig_add"),
-            data={**self.defaults, **{"start": 48, "end": 24, "repeat": 36}},
+            data={**self.defaults, "start": 48, "end": 24, "repeat": 36},
         )
         # then
         self.assertEqual(response.status_code, 200)
@@ -164,7 +167,7 @@ class TestFuelNotificationConfigAdminView(TestCase):
         # when
         response = self.client.post(
             reverse("admin:structures_fuelalertconfig_add"),
-            data={**self.defaults, **{"start": 36, "end": 0, "repeat": 8}},
+            data={**self.defaults, "start": 36, "end": 0, "repeat": 8},
         )
         # then
         self.assertEqual(response.status_code, 200)
@@ -177,7 +180,7 @@ class TestFuelNotificationConfigAdminView(TestCase):
         # when
         response = self.client.post(
             reverse("admin:structures_fuelalertconfig_add"),
-            data={**self.defaults, **{"start": 36, "repeat": 8}},
+            data={**self.defaults, "start": 36, "repeat": 8},
         )
         # then
         self.assertEqual(response.status_code, 200)
@@ -190,7 +193,7 @@ class TestFuelNotificationConfigAdminView(TestCase):
         # when
         response = self.client.post(
             reverse("admin:structures_fuelalertconfig_add"),
-            data={**self.defaults, **{"start": 36, "end": 8}},
+            data={**self.defaults, "start": 36, "end": 8},
         )
         # then
         self.assertEqual(response.status_code, 200)
@@ -203,7 +206,7 @@ class TestFuelNotificationConfigAdminView(TestCase):
         # when
         response = self.client.post(
             reverse("admin:structures_fuelalertconfig_add"),
-            data={**self.defaults, **{"start": 36, "end": 8}},
+            data={**self.defaults, "start": 36, "end": 8},
         )
         # then
         self.assertEqual(response.status_code, 200)

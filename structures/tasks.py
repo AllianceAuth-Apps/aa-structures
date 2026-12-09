@@ -1,6 +1,6 @@
 """Tasks for Structures."""
 
-from typing import Iterable, Optional
+from collections.abc import Iterable
 
 from celery import chain, shared_task
 
@@ -65,7 +65,7 @@ def update_structures():
 
 
 @shared_task(time_limit=STRUCTURES_TASKS_TIME_LIMIT)
-def update_all_for_owner(owner_pk: int, user_pk: Optional[int] = None):
+def update_all_for_owner(owner_pk: int, user_pk: int | None = None):
     """Update structures and notifications for owner from ESI."""
     chain(
         update_structures_for_owner.si(owner_pk, user_pk),
@@ -74,7 +74,7 @@ def update_all_for_owner(owner_pk: int, user_pk: Optional[int] = None):
 
 
 @shared_task(time_limit=STRUCTURES_TASKS_TIME_LIMIT)
-def update_structures_for_owner(owner_pk: int, user_pk: Optional[int] = None):
+def update_structures_for_owner(owner_pk: int, user_pk: int | None = None):
     """Fetch all structures for owner and update related corp assets from ESI."""
     chain(
         update_structures_esi_for_owner.si(owner_pk, user_pk),
@@ -89,9 +89,7 @@ def update_structures_for_owner(owner_pk: int, user_pk: Optional[int] = None):
     time_limit=STRUCTURES_TASKS_TIME_LIMIT,
 )
 @rate_limit_retry_task
-def update_structures_esi_for_owner(
-    _self, owner_pk: int, user_pk: Optional[int] = None
-):
+def update_structures_esi_for_owner(_self, owner_pk: int, user_pk: int | None = None):
     """Update all structures for an owner from ESI.
 
     Optionally notify user_pk about the result.
@@ -108,7 +106,7 @@ def update_structures_esi_for_owner(
 )
 @rate_limit_retry_task
 def update_structures_assets_for_owner(
-    _self, owner_pk: int, user_pk: Optional[int] = None
+    _self, owner_pk: int, user_pk: int | None = None
 ):
     """Update all related assets for an owner from ESI.
 
@@ -139,7 +137,7 @@ def fetch_all_notifications():
 
 
 @shared_task(time_limit=STRUCTURES_TASKS_TIME_LIMIT)
-def process_notifications_for_owner(owner_pk: int, user_pk: Optional[int] = None):
+def process_notifications_for_owner(owner_pk: int, user_pk: int | None = None):
     """Fetch all notification for owner from ESI and processes them."""
     chain(
         fetch_notification_for_owner.si(owner_pk=owner_pk, user_pk=user_pk).set(
@@ -164,7 +162,7 @@ def process_notifications_for_owner(owner_pk: int, user_pk: Optional[int] = None
     time_limit=STRUCTURES_TASKS_TIME_LIMIT,
 )
 @rate_limit_retry_task
-def fetch_notification_for_owner(_self, owner_pk: int, user_pk: Optional[int] = None):
+def fetch_notification_for_owner(_self, owner_pk: int, user_pk: int | None = None):
     """Fetch notifications from ESI.
 
     Optionally notify user_pk about the result.
@@ -249,9 +247,7 @@ def send_messages_for_webhook(webhook_pk: int) -> None:
 
 
 @shared_task(time_limit=STRUCTURES_TASKS_TIME_LIMIT)
-def send_test_notifications_to_webhook(
-    webhook_pk, user_pk: Optional[int] = None
-) -> None:
+def send_test_notifications_to_webhook(webhook_pk, user_pk: int | None = None) -> None:
     """Send test notification to given webhook."""
     webhook = Webhook.objects.get(pk=webhook_pk)
     user = _get_user(user_pk)
@@ -274,7 +270,7 @@ def send_test_notifications_to_webhook(
         )
 
 
-def _get_user(user_pk: Optional[int]) -> Optional[User]:
+def _get_user(user_pk: int | None) -> User | None:
     """Fetch the user or return None."""
     if not user_pk:
         return None

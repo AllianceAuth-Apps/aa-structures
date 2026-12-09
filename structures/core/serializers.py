@@ -1,17 +1,15 @@
 """JSON serializers for Structures."""
 
-# pylint: disable=missing-class-docstring
-
 import re
 from abc import ABC, abstractmethod
-from typing import Optional
+
+from typing_extensions import override
 
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
 from django.http import HttpRequest
 from django.urls import reverse
-from django.utils.html import escape, format_html
-from django.utils.safestring import mark_safe
+from django.utils.html import escape, format_html, format_html_join
 from django.utils.timezone import now
 from django.utils.translation import gettext_lazy as _
 from eveuniverse.core import dotlan
@@ -141,9 +139,11 @@ class _AbstractStructureListSerializer(ABC):
     ):
         structure_name_html = escape(structure.name)
         if check_tags:
-            tags = [x.html for x in structure.tags.all()]
+            tags = [(x.html,) for x in structure.tags.all()]
             if tags:
-                structure_name_html += format_html("<br>{}", mark_safe(" ".join(tags)))
+                structure_name_html += format_html(
+                    "<br>{}", format_html_join(" ", "{}", tags)
+                )
 
         row["structure_name_and_tags"] = structure_name_html
 
@@ -206,14 +206,13 @@ class _AbstractStructureListSerializer(ABC):
                 if not fuel_expires_display:
                     fuel_expires_display = "?"
                     fuel_expires_timestamp = None
+            elif structure.fuel_expires_at >= now():
+                fuel_expires_display = structure.fuel_expires_at.strftime(
+                    DATETIME_FORMAT
+                )
             else:
-                if structure.fuel_expires_at >= now():
-                    fuel_expires_display = structure.fuel_expires_at.strftime(
-                        DATETIME_FORMAT
-                    )
-                else:
-                    fuel_expires_display = "?"
-                    fuel_expires_timestamp = None
+                fuel_expires_display = "?"
+                fuel_expires_timestamp = None
         else:
             fuel_expires_display = "-"
             fuel_expires_timestamp = None
@@ -376,10 +375,14 @@ class _AbstractStructureListSerializer(ABC):
 
 
 class StructureListSerializer(_AbstractStructureListSerializer):
+    """Serialize structures for the structure list."""
+
+    @override
     def __init__(self, queryset: models.QuerySet, request: HttpRequest):
         super().__init__(queryset, request=request)
         self.queryset = self.queryset.prefetch_related("tags")
 
+    @override
     def serialize_object(self, structure: Structure) -> dict:
         row = super().serialize_object(structure)
         self._add_owner(structure, row)
@@ -395,11 +398,14 @@ class StructureListSerializer(_AbstractStructureListSerializer):
 
 
 class PocoListSerializer(_AbstractStructureListSerializer):
+    """Serialize customs offices for the public POCO list."""
+
+    @override
     def __init__(
         self,
         queryset: models.QuerySet,
         request: HttpRequest,
-        character: Optional[EveCharacter] = None,
+        character: EveCharacter | None = None,
     ):
         super().__init__(queryset, request=request)
         self.queryset = self.queryset.select_related(
@@ -419,6 +425,7 @@ class PocoListSerializer(_AbstractStructureListSerializer):
 
         self.character = character
 
+    @override
     def serialize_object(self, structure: Structure) -> dict:
         row = super().serialize_object(structure)
         self._add_owner(structure, row)
@@ -485,7 +492,7 @@ class PocoListSerializer(_AbstractStructureListSerializer):
         row["planet_name"] = planet_name
 
     def _add_has_access_and_tax(
-        self, structure: Structure, row: dict, character: Optional[EveCharacter]
+        self, structure: Structure, row: dict, character: EveCharacter | None
     ):
         if character:
             access_info = self._determine_access_and_tax_for_character(
@@ -554,7 +561,7 @@ class PocoListSerializer(_AbstractStructureListSerializer):
 
     def _determine_access_and_tax_for_character(
         self, structure, character
-    ) -> Optional[PocoDetails.PocoCharacterAccessInfo]:
+    ) -> PocoDetails.PocoCharacterAccessInfo | None:
         try:
             details: PocoDetails = structure.poco_details  # type: ignore
         except (AttributeError, ObjectDoesNotExist):

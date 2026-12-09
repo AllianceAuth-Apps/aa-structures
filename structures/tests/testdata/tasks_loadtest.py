@@ -28,10 +28,8 @@ if not apps.is_installed("structures"):
 
 NUMBER_OF_TASKS = 100
 
-print("Starting %d tasks..." % NUMBER_OF_TASKS)
-task_list = list()
-for _ in range(NUMBER_OF_TASKS):
-    task_list.append(fetch_all_notifications.si())
+print(f"Starting {NUMBER_OF_TASKS} tasks...")
+task_list = [fetch_all_notifications.si() for _ in range(NUMBER_OF_TASKS)]
 
 chain(task_list).delay()
 print("Tasks started")

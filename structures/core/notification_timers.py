@@ -1,7 +1,5 @@
 """Creating or removing timers from notifications."""
 
-# pylint: disable = ungrouped-imports
-
 import datetime as dt
 
 from django.utils.translation import gettext
@@ -27,12 +25,12 @@ from structures.models import Notification, Structure
 if "timerboard" in app_labels():
     from allianceauth.timerboard.models import Timer as AuthTimer
 else:
-    AuthTimer = None  # pylint: disable = invalid-name
+    AuthTimer = None
 
 if "structuretimers" in app_labels():
     from structuretimers.models import Timer as StructureTimer
 else:
-    StructureTimer = None  # pylint: disable = invalid-name
+    StructureTimer = None
 
 logger = get_extension_logger(__name__)
 

@@ -3,7 +3,8 @@ from random import randint
 from unittest.mock import Mock, patch
 
 import dhooks_lite
-from requests.exceptions import ConnectionError, HTTPError
+from requests.exceptions import ConnectionError as RequestsConnectionError
+from requests.exceptions import HTTPError
 
 from django.test import TestCase
 
@@ -45,7 +46,7 @@ class TestDiscordWebhookMixin(TestCase):
         self.assertEqual(str(self.webhook), "Dummy 1")
 
     def test_repr(self):
-        expected = "Webhook(pk=%s, name='Dummy 1')" % self.webhook.pk
+        expected = f"Webhook(pk={self.webhook.pk}, name='Dummy 1')"
         self.assertEqual(repr(self.webhook), expected)
 
     def test_can_size_and_clear_queue(self):
@@ -156,7 +157,7 @@ class TestDiscordWebhookMixin(TestCase):
 
     @patch(MODULE_PATH + ".dhooks_lite.Webhook.execute")
     def test_send_queued_messages_network_errors_are_requeued(self, mock_execute):
-        mock_execute.side_effect = ConnectionError("dummy connection error")
+        mock_execute.side_effect = RequestsConnectionError("dummy connection error")
 
         self.webhook.send_message("dummy")
         self.webhook.send_message("dummy")

@@ -6,7 +6,7 @@ import logging
 from collections import namedtuple
 from pathlib import Path
 from random import randrange
-from typing import Any, Dict, List
+from typing import Any
 
 from django.forms.models import model_to_dict
 from django.utils.timezone import now
@@ -45,7 +45,7 @@ def test_data_filename():
 # internal functions
 
 
-def _load_notifications() -> List[Dict[str, Any]]:
+def _load_notifications() -> list[dict[str, Any]]:
     with (_current_folder / "notifications.json").open("r", encoding="utf-8") as f:
         _notifications = json.load(f)
 
@@ -164,8 +164,8 @@ def _generate_notif_obj_for_owner(
     owner: Owner, timestamp_start: dt.datetime, notification: dict
 ):
     notification_id = notification["notification_id"]
-    text = notification["text"] if "text" in notification else None
-    is_read = notification["is_read"] if "is_read" in notification else None
+    text = notification.get("text")
+    is_read = notification.get("is_read")
     timestamp_start = timestamp_start + dt.timedelta(minutes=5)
     params = {
         "notification_id": notification_id,

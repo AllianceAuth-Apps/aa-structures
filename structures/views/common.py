@@ -1,7 +1,5 @@
 """Common logic used by all views."""
 
-from typing import Optional
-
 from structures.app_settings import (
     STRUCTURES_DEFAULT_PAGE_LENGTH,
     STRUCTURES_PAGING_ENABLED,
@@ -9,7 +7,7 @@ from structures.app_settings import (
 from structures.models import Owner
 
 
-def add_common_context(context: Optional[dict] = None) -> dict:
+def add_common_context(context: dict | None = None) -> dict:
     """Add common context and return it."""
     new_context = {
         "last_updated": Owner.objects.structures_last_updated(),

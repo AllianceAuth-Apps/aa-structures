@@ -280,7 +280,8 @@ class TestStructureManagerEsi(TestCase):
             reply=500,
             response_json={"error": "some error"},
         )
-        with self.assertRaises(Exception):
+        # exception type depends on the django-esi version
+        with self.assertRaises(Exception):  # noqa: B017
             Structure.objects.update_or_create_esi(id=1000000000001, token=self.token)
 
     @pook.on

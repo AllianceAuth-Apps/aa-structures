@@ -376,11 +376,13 @@ class TestOwnerFetchToken(TestCase):
         owner = OwnerFactory(user=user, characters=[eve_character])
         _expire_tokens(user)
         # when/then
-        with patch(
-            "esi.models.Token.refresh", spec=True, side_effect=SSOUnavailableError
+        with (
+            patch(
+                "esi.models.Token.refresh", spec=True, side_effect=SSOUnavailableError
+            ),
+            self.assertRaises(TokenError),
         ):
-            with self.assertRaises(TokenError):
-                owner.fetch_token()
+            owner.fetch_token()
         character = owner.characters.get()
         self.assertTrue(character.is_enabled)
         self.assertTrue(user.token_set.exists())
@@ -396,11 +398,15 @@ class TestOwnerFetchToken(TestCase):
         owner = OwnerFactory(user=user, characters=[eve_character])
         _expire_tokens(user)
         # when/then
-        with patch(
-            "esi.models.Token.refresh", spec=True, side_effect=IncompleteResponseError
+        with (
+            patch(
+                "esi.models.Token.refresh",
+                spec=True,
+                side_effect=IncompleteResponseError,
+            ),
+            self.assertRaises(TokenError),
         ):
-            with self.assertRaises(TokenError):
-                owner.fetch_token()
+            owner.fetch_token()
         character = owner.characters.get()
         self.assertTrue(character.is_enabled)
         self.assertTrue(user.token_set.exists())
@@ -418,11 +424,11 @@ class TestOwnerFetchToken(TestCase):
         _expire_tokens(user)
         _add_other_token(user)
         # when/then
-        with patch(
-            "esi.models.Token.refresh", spec=True, side_effect=TokenInvalidError
+        with (
+            patch("esi.models.Token.refresh", spec=True, side_effect=TokenInvalidError),
+            self.assertRaises(TokenError),
         ):
-            with self.assertRaises(TokenError):
-                owner.fetch_token()
+            owner.fetch_token()
         self.assertEqual(owner.characters.count(), 0)
         self.assertFalse(user.token_set.filter(pk=token.pk).exists())
         self.assertTrue(mock_notify_admins.called)

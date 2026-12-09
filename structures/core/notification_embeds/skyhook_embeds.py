@@ -1,7 +1,5 @@
 """Skyhook embeds."""
 
-# pylint: disable=missing-class-docstring
-
 import dhooks_lite
 
 from django.utils.translation import gettext as _

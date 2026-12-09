@@ -1,5 +1,5 @@
 import datetime as dt
-from typing import Generic, List, Optional, TypeVar
+from typing import Generic, TypeVar
 
 import factory
 import factory.fuzzy
@@ -385,9 +385,7 @@ class OwnerFactory(factory.django.DjangoModelFactory, metaclass=BaseMetaFactory[
         return EveCorporationInfoFactory()
 
     @factory.post_generation
-    def characters(
-        obj, create: bool, extracted: Optional[List[EveCharacter]], **kwargs
-    ):
+    def characters(obj, create: bool, extracted: list[EveCharacter] | None, **kwargs):
         # Set characters=False to skip creating characters.
         if not create or extracted is False:
             return
@@ -761,8 +759,7 @@ class NotificationMoonMiningExtractionStartedFactory(NotificationFactory):
             "solarSystemID": structure.eve_solar_system.id,
             "startedBy": started_by.id,
             "startedByLink": (
-                f'<a href="showinfo:1383\\/\\/{started_by.id}">'
-                f"{started_by.name}<\\/a>"
+                f'<a href="showinfo:1383\\/\\/{started_by.id}">{started_by.name}<\\/a>'
             ),
             "structureID": structure.id,
             "structureLink": (

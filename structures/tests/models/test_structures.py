@@ -204,7 +204,7 @@ class TestPocoDetails(NoSocketsTestCase):
         )
 
 
-class TestStructure(NoSocketsTestCase):
+class TestStructure(NoSocketsTestCase):  # noqa: PLR0904
     @classmethod
     def setUpClass(cls):
         super().setUpClass()

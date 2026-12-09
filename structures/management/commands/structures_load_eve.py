@@ -1,5 +1,7 @@
 """Command to load eve types for Structures."""
 
+from typing_extensions import override
+
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
@@ -12,8 +14,11 @@ logger = get_extension_logger(__name__)
 
 
 class Command(BaseCommand):
+    """Load the Eve types required by this app from ESI."""
+
     help = "Preloads data required for this app from ESI"
 
+    @override
     def add_arguments(self, parser):
         parser.add_argument(
             "--noinput",
@@ -22,6 +27,7 @@ class Command(BaseCommand):
             help="Do NOT prompt the user for input of any kind.",
         )
 
+    @override
     def handle(self, *args, **options):
         params = [
             "eveuniverse_load_types",

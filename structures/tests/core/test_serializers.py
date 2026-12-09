@@ -1,5 +1,3 @@
-from typing import List
-
 from django.test import RequestFactory
 
 from app_utils.testdata_factories import (
@@ -21,7 +19,7 @@ from structures.tests.testdata.factories import (
 )
 
 
-def to_dict(lst: List[dict], key="id"):
+def to_dict(lst: list[dict], key="id"):
     return {obj[key]: obj for obj in lst}
 
 

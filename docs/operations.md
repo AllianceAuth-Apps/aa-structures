@@ -37,13 +37,13 @@ Configure your AA settings (`local.py`) as follows:
 - Add below lines to your settings file:
 
 ```python
-CELERYBEAT_SCHEDULE['structures_update_all_structures'] = {
-    'task': 'structures.tasks.update_all_structures',
-    'schedule': 1800,
+CELERYBEAT_SCHEDULE["structures_update_all_structures"] = {
+    "task": "structures.tasks.update_all_structures",
+    "schedule": 1800,
 }
-CELERYBEAT_SCHEDULE['structures_fetch_all_notifications'] = {
-    'task': 'structures.tasks.fetch_all_notifications',
-    'schedule': 300,
+CELERYBEAT_SCHEDULE["structures_fetch_all_notifications"] = {
+    "task": "structures.tasks.fetch_all_notifications",
+    "schedule": 300,
 }
 ```
 

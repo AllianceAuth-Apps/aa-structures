@@ -1,7 +1,5 @@
 """Eve sovereignty related core logic."""
 
-from typing import Optional
-
 from structures.constants import EveTypeId
 
 _MAP_CAMPAIGN_EVENT_2_TYPE_ID = {
@@ -15,7 +13,7 @@ _MAP_TYPE_ID_2_TIMER_STRUCTURE_NAME = {
 }
 
 
-def event_type_to_type_id(event_type: int) -> Optional[int]:
+def event_type_to_type_id(event_type: int) -> int | None:
     """Convert an event type to a type ID."""
     return _MAP_CAMPAIGN_EVENT_2_TYPE_ID.get(event_type)
 

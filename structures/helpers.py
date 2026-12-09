@@ -1,7 +1,7 @@
 """Helpers for Structures."""
 
 import datetime as dt
-from typing import Any, List, Optional, Union
+from typing import Any
 from urllib.parse import urlparse
 
 from django.utils.html import format_html, format_html_join
@@ -11,7 +11,7 @@ from eveuniverse.models import EveEntity, EveType
 
 
 def hours_until_deadline(
-    deadline: dt.datetime, start: Optional[dt.datetime] = None
+    deadline: dt.datetime, start: dt.datetime | None = None
 ) -> float:
     """Currently remaining hours until a given deadline."""
     if not isinstance(deadline, dt.datetime):
@@ -22,7 +22,7 @@ def hours_until_deadline(
 
 
 def datetime_almost_equal(
-    first: Optional[dt.datetime], second: Optional[dt.datetime], threshold: int
+    first: dt.datetime | None, second: dt.datetime | None, threshold: int
 ) -> bool:
     """True when first and second datetime are within threshold in seconds.
     False when first or second is None.
@@ -57,7 +57,7 @@ def get_or_create_eve_type(*args, **kwargs) -> EveType:
 
 
 def floating_icon_with_text_html(
-    icon_url: str, lines: List[Union[str, SafeText]]
+    icon_url: str, lines: list[str | SafeText]
 ) -> SafeText:
     """Return HTML for a multi-line paragraph with a floating icon on the left.
 

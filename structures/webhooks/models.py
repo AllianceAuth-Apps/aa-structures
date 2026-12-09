@@ -52,7 +52,7 @@ class WebhookBase(DiscordWebhookMixin, models.Model):
             "https://discordapp.com/api/webhooks/123456/abcdef"
         ),
     )
-    notes = models.TextField(
+    notes = models.TextField(  # noqa: DJ001
         verbose_name=_("notes"),
         null=True,
         default=None,

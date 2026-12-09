@@ -4,7 +4,7 @@ The user manual explains how to use Structure's key features.
 
 ## Localization
 
-Structures has full localization for languages support by Alliance Auth. This chapter describes how to set the language for different parts of the app:
+Structures is available in English and Russian. Other languages supported by Alliance Auth are partly translated or not translated yet. This chapter describes how to set the language for different parts of the app:
 
 ### UI
 
@@ -153,11 +153,11 @@ PI can be a lucrative income source, both for alliances and characters. But your
 
 Here is an example:
 
-![example](https://i.imgur.com/5kd20QZ.png)
+![Public customs offices](/_static/img/public_pocos.png)
 
 To enable this feature you need to do 2 things: First, you need to enable the "public" showing of customs offices for an owner. You will find that option on the admin site for Owners:
 
-![Poco options](https://i.imgur.com/BK3MadZ.png)
+![Owner options on the admin site](/_static/img/owner_poco_option.png)
 
 Second, you need to give your users access to the Structures app with the basic access permission. e.g. by adding that permission to the Member state. The pages with the full structures list are hidden behind additional permissions. For details please see [](operations.md#permissions).
 

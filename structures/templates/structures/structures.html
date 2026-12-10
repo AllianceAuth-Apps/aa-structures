@@ -9,7 +9,7 @@
 
         <li role="presentation" class="nav-item">
             <button type="button" class="nav-link active" aria-controls="structures" role="tab" data-bs-toggle="tab" data-bs-target="#structures">
-                {% trans "Upwell Structures" %} {% include "structures/partials/structures/reinforced_badge.html" with count=structures_reinforced_count %}
+                {% trans "Upwell" %} {% include "structures/partials/structures/reinforced_badge.html" with count=structures_reinforced_count %}
             </button>
         </li>
 
@@ -25,13 +25,11 @@
             </button>
         </li>
 
-        {% if show_jump_gates_tab %}
-            <li role="presentation" class="nav-item">
-                <button type="button" class="nav-link" aria-controls="jump-gates" role="tab" data-bs-toggle="tab" data-bs-target="#jump-gates">
-                    {% trans "Jump Gates" %} {% include "structures/partials/structures/reinforced_badge.html" with count=jump_gates_reinforced_count %}
-                </button>
-            </li>
-        {% endif %}
+        <li role="presentation" class="nav-item">
+            <button type="button" class="nav-link" aria-controls="jump-gates" role="tab" data-bs-toggle="tab" data-bs-target="#jump-gates">
+                {% trans "Jump Gates" %} {% include "structures/partials/structures/reinforced_badge.html" with count=jump_gates_reinforced_count %}
+            </button>
+        </li>
 
         <li role="presentation" class="nav-item ms-auto">
             {% if tags_exist %}
@@ -81,11 +79,9 @@
                 {% include "structures/partials/structures/starbase_list.html" %}
             </div>
 
-            {% if show_jump_gates_tab %}
-                <div class="tab-pane" id="jump-gates" role="tabpanel">
-                    {% include "structures/partials/structures/jump_gate_list.html" %}
-                </div>
-            {% endif %}
+            <div class="tab-pane" id="jump-gates" role="tabpanel">
+                {% include "structures/partials/structures/jump_gate_list.html" %}
+            </div>
 
             <br>
             <p class="text-muted">

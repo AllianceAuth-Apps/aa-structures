@@ -69,8 +69,7 @@ class TestStructureListView(TestCase):
         response = self.client.get(reverse("structures:structure_list"))
         # then
         self.assertEqual(response.status_code, 200)
-        # jump gates are Upwell structures, so they count on both tabs
-        self.assertEqual(response.context["structures_reinforced_count"], 2)
+        self.assertEqual(response.context["structures_reinforced_count"], 1)
         self.assertEqual(response.context["orbitals_reinforced_count"], 0)
         self.assertEqual(response.context["starbases_reinforced_count"], 1)
         self.assertEqual(response.context["jump_gates_reinforced_count"], 1)

@@ -150,9 +150,6 @@ STRUCTURES_SHOW_FUEL_EXPIRES_RELATIVE = clean_setting(
 (e.g., time remaining) instead of an absolute date.
 """
 
-STRUCTURES_SHOW_JUMP_GATES = clean_setting("STRUCTURES_SHOW_JUMP_GATES", True)
-"""Whether to show the jump gates tab."""
-
 STRUCTURES_STRUCTURE_SYNC_GRACE_MINUTES = clean_setting(
     "STRUCTURES_STRUCTURE_SYNC_GRACE_MINUTES", 120
 )

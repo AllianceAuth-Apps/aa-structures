@@ -359,7 +359,7 @@ $(document).ready(function () {
     });
 
     /* jump gates */
-    const jump_gate_idx_start = 7;
+    const jump_gate_idx_start = 8;
     $("#tab_jump_gates").DataTable({
         ajax: {
             url: dataExport.jump_gates_ajax_url,
@@ -401,6 +401,7 @@ $(document).ready(function () {
                 render: $.fn.dataTable.render.number(",", ".", 0),
             },
             { data: "state_details" },
+            { data: "details" },
             /* hidden */
             { data: "alliance_name" },
             { data: "corporation_name" },
@@ -409,31 +410,35 @@ $(document).ready(function () {
             { data: "is_reinforced_str" },
             { data: "power_mode_str" },
             { data: "state_str" },
+            { data: "core_status_str" },
         ],
         lengthMenu: lengthMenu,
         paging: dataExport.data_tables_paging,
         pageLength: dataExport.data_tables_page_length,
         order: [[1, "asc"]],
-        columnDefs: [{ visible: false, targets: [7, 8, 9, 10, 11, 12, 13] }],
+        columnDefs: [
+            { sortable: false, targets: [7] },
+            { visible: false, targets: [8, 9, 10, 11, 12, 13, 14, 15] },
+        ],
         filterDropDown: {
             columns: [
                 {
-                    idx: structures_idx_start,
+                    idx: jump_gate_idx_start,
                     title: filterTitles.alliance,
                     maxWidth: "8em",
                 },
                 {
-                    idx: structures_idx_start + 1,
+                    idx: jump_gate_idx_start + 1,
                     title: filterTitles.corporation,
                     maxWidth: "9em",
                 },
                 {
-                    idx: structures_idx_start + 2,
+                    idx: jump_gate_idx_start + 2,
                     title: filterTitles.region,
                     maxWidth: "7em",
                 },
                 {
-                    idx: structures_idx_start + 3,
+                    idx: jump_gate_idx_start + 3,
                     title: filterTitles.solar_system,
                     maxWidth: "14em",
                 },
@@ -450,6 +455,11 @@ $(document).ready(function () {
                 {
                     idx: jump_gate_idx_start + 6,
                     title: filterTitles.state,
+                    maxWidth: "6em",
+                },
+                {
+                    idx: jump_gate_idx_start + 7,
+                    title: filterTitles.core,
                     maxWidth: "6em",
                 },
             ],

@@ -163,7 +163,7 @@ class TestStructureListDataFilterVariant(TestCase):
         self.assertEqual(response.status_code, 200)
         data = json_response_to_dict(response)
         structure_ids = set(data.keys())
-        self.assertSetEqual(structure_ids, {self.structure.id, self.jump_gate.id})
+        self.assertSetEqual(structure_ids, {self.structure.id})
 
     def test_should_return_orbitals_only(self):
         # given

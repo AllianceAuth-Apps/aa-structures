@@ -5,6 +5,7 @@ from django.urls import reverse
 
 from app_utils.testing import add_character_to_user
 
+from structures.models import Structure
 from structures.tests.testdata.factories import (
     CustomsOfficeFactory,
     EveCharacterFactory,
@@ -12,6 +13,7 @@ from structures.tests.testdata.factories import (
     OwnerFactory,
     StarbaseFactory,
     StructureFactory,
+    StructureTagFactory,
     UserMainBasicFactory,
     UserMainDefaultFactory,
 )
@@ -43,14 +45,48 @@ class TestStructureListView(TestCase):
         response = self.client.get(reverse("structures:structure_list"))
         # then
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context["structures_count"], 2)
-        self.assertEqual(response.context["orbitals_count"], 1)
-        self.assertEqual(response.context["starbases_count"], 1)
-        self.assertEqual(response.context["jump_gates_count"], 1)
+        self.assertEqual(response.context["structures_reinforced_count"], 0)
+        self.assertEqual(response.context["orbitals_reinforced_count"], 0)
+        self.assertEqual(response.context["starbases_reinforced_count"], 0)
+        self.assertEqual(response.context["jump_gates_reinforced_count"], 0)
         self.assertIn("data_export", response.context)
         data_export = response.context["data_export"]
         self.assertEqual(data_export["data_tables_page_length"], 15)
         self.assertEqual(data_export["data_tables_paging"], 1)
+
+    def test_should_count_only_reinforced_structures(self):
+        # given
+        StructureFactory(owner=self.owner, state=Structure.State.HULL_REINFORCE)
+        StructureFactory(owner=self.owner)
+        CustomsOfficeFactory(owner=self.owner)
+        StarbaseFactory(owner=self.owner, state=Structure.State.POS_REINFORCED)
+        StarbaseFactory(owner=self.owner)
+        JumpGateFactory(owner=self.owner, state=Structure.State.ARMOR_REINFORCE)
+        JumpGateFactory(owner=self.owner)
+        StructureFactory(state=Structure.State.HULL_REINFORCE)  # not visible
+        self.client.force_login(self.user)
+        # when
+        response = self.client.get(reverse("structures:structure_list"))
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["structures_reinforced_count"], 1)
+        self.assertEqual(response.context["orbitals_reinforced_count"], 0)
+        self.assertEqual(response.context["starbases_reinforced_count"], 1)
+        self.assertEqual(response.context["jump_gates_reinforced_count"], 1)
+
+    def test_should_count_reinforced_structures_with_tag_filter(self):
+        # given
+        tag = StructureTagFactory(name="alpha")
+        StructureFactory(
+            owner=self.owner, state=Structure.State.HULL_REINFORCE, tags=[tag]
+        )
+        StructureFactory(owner=self.owner, state=Structure.State.HULL_REINFORCE)
+        self.client.force_login(self.user)
+        # when
+        response = self.client.get(reverse("structures:structure_list") + "?tags=alpha")
+        # then
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["structures_reinforced_count"], 1)
 
 
 class TestStatisticsView(TestCase):

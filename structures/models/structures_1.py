@@ -196,6 +196,14 @@ class Structure(models.Model):  # noqa: PLR0904
             }
             return states_esi_map.get(esi_state_name, cls.UNKNOWN)
 
+        @classmethod
+        def reinforced_states(cls) -> set["Structure.State"]:
+            """Return the reinforced states.
+
+            Shared by is_reinforced and DB queries, so both agree.
+            """
+            return {cls.ARMOR_REINFORCE, cls.HULL_REINFORCE, cls.POS_REINFORCED}
+
     class PowerMode(models.TextChoices):
         """A power mode of a structure."""
 
@@ -547,11 +555,7 @@ class Structure(models.Model):  # noqa: PLR0904
     @property
     def is_reinforced(self) -> bool:
         """Return True if this structure is reinforced, else False."""
-        return self.state in {
-            self.State.ARMOR_REINFORCE,
-            self.State.HULL_REINFORCE,
-            self.State.POS_REINFORCED,
-        }
+        return self.state in self.State.reinforced_states()
 
     @property
     def is_burning_fuel(self) -> bool:

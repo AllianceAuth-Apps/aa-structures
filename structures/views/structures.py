@@ -31,7 +31,6 @@ from structures.app_settings import (
     STRUCTURES_ADMIN_NOTIFICATIONS_ENABLED,
     STRUCTURES_DEFAULT_LANGUAGE,
     STRUCTURES_DEFAULT_TAGS_FILTER_ENABLED,
-    STRUCTURES_SHOW_JUMP_GATES,
 )
 from structures.constants import EveAttributeId, EveCategoryId, EveGroupId, EveTypeId
 from structures.core.serializers import StructureListSerializer
@@ -113,18 +112,12 @@ def structure_list(request: HttpRequest):
             tags = list(StructureTag.objects.filter(name__in=tags_parsed))
         form = TagsFilterForm(initial={tag.name: True for tag in tags})
 
-    structures_count = _structures_query(
-        request.user, StructureSelection.STRUCTURES, tags
-    ).count()
-    orbitals_count = _structures_query(
-        request.user, StructureSelection.ORBITALS, tags
-    ).count()
-    starbases_count = _structures_query(
-        request.user, StructureSelection.STARBASES, tags
-    ).count()
-    jump_gates_count = _structures_query(
-        request.user, StructureSelection.JUMP_GATES, tags
-    ).count()
+    def reinforced_count(selection: StructureSelection) -> int:
+        return (
+            _structures_query(request.user, selection, tags)
+            .filter(state__in=Structure.State.reinforced_states())
+            .count()
+        )
 
     data_export = add_common_data_export(_construct_data_export(request, tags))
 
@@ -132,11 +125,10 @@ def structure_list(request: HttpRequest):
         "active_tags": tags,
         "tags_filter_form": form,
         "tags_exist": StructureTag.objects.exists(),
-        "show_jump_gates_tab": STRUCTURES_SHOW_JUMP_GATES,
-        "structures_count": structures_count,
-        "orbitals_count": orbitals_count,
-        "starbases_count": starbases_count,
-        "jump_gates_count": jump_gates_count,
+        "structures_reinforced_count": reinforced_count(StructureSelection.STRUCTURES),
+        "orbitals_reinforced_count": reinforced_count(StructureSelection.ORBITALS),
+        "starbases_reinforced_count": reinforced_count(StructureSelection.STARBASES),
+        "jump_gates_reinforced_count": reinforced_count(StructureSelection.JUMP_GATES),
         "data_export": data_export,
     }
     return render(request, "structures/structures.html", add_common_context(context))
@@ -212,9 +204,10 @@ def _structures_query(
 
     match parsed_selection:
         case StructureSelection.STRUCTURES:
+            # jump gates have their own tab
             return structures_qs.filter(
                 eve_type__eve_group__eve_category_id=EveCategoryId.STRUCTURE
-            )
+            ).exclude(eve_type__eve_group_id=EveGroupId.UPWELL_JUMP_BRIDGE)
 
         case StructureSelection.ORBITALS:
             return structures_qs.filter(

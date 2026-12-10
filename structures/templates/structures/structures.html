@@ -8,30 +8,28 @@
     <ul class="nav nav-tabs" role="tablist">
 
         <li role="presentation" class="nav-item">
-            <button class="nav-link active" aria-controls="structures" role="tab" data-bs-toggle="tab" data-bs-target="#structures">
-                {% trans "Upwell Structures" %} <small>({{ structures_count|default:"-" }})</small>
+            <button type="button" class="nav-link active" aria-controls="structures" role="tab" data-bs-toggle="tab" data-bs-target="#structures">
+                {% trans "Upwell" %} {% include "structures/partials/structures/reinforced_badge.html" with count=structures_reinforced_count %}
             </button>
         </li>
 
         <li role="presentation" class="nav-item">
-            <button class="nav-link" aria-controls="orbitals" role="tab" data-bs-toggle="tab" data-bs-target="#orbitals">
-                {% trans "Orbitals" %} <small>({{ orbitals_count|default:"-" }})</small>
+            <button type="button" class="nav-link" aria-controls="orbitals" role="tab" data-bs-toggle="tab" data-bs-target="#orbitals">
+                {% trans "Orbitals" %} {% include "structures/partials/structures/reinforced_badge.html" with count=orbitals_reinforced_count %}
             </button>
         </li>
 
         <li role="presentation" class="nav-item">
-            <button class="nav-link" aria-controls="starbases" role="tab" data-bs-toggle="tab" data-bs-target="#starbases">
-                {% trans "Starbases" %} <small>({{ starbases_count|default:"-" }})</small>
+            <button type="button" class="nav-link" aria-controls="starbases" role="tab" data-bs-toggle="tab" data-bs-target="#starbases">
+                {% trans "Starbases" %} {% include "structures/partials/structures/reinforced_badge.html" with count=starbases_reinforced_count %}
             </button>
         </li>
 
-        {% if show_jump_gates_tab %}
-            <li role="presentation" class="nav-item">
-                <button class="nav-link" aria-controls="jump-gates" role="tab" data-bs-toggle="tab" data-bs-target="#jump-gates">
-                    {% trans "Jump Gates" %} <small>({{ jump_gates_count|default:"-" }})</small>
-                </button>
-            </li>
-        {% endif %}
+        <li role="presentation" class="nav-item">
+            <button type="button" class="nav-link" aria-controls="jump-gates" role="tab" data-bs-toggle="tab" data-bs-target="#jump-gates">
+                {% trans "Jump Gates" %} {% include "structures/partials/structures/reinforced_badge.html" with count=jump_gates_reinforced_count %}
+            </button>
+        </li>
 
         <li role="presentation" class="nav-item ms-auto">
             {% if tags_exist %}
@@ -81,14 +79,14 @@
                 {% include "structures/partials/structures/starbase_list.html" %}
             </div>
 
-            {% if show_jump_gates_tab %}
-                <div class="tab-pane" id="jump-gates" role="tabpanel">
-                    {% include "structures/partials/structures/jump_gate_list.html" %}
-                </div>
-            {% endif %}
+            <div class="tab-pane" id="jump-gates" role="tabpanel">
+                {% include "structures/partials/structures/jump_gate_list.html" %}
+            </div>
 
+            <br>
             <p class="text-muted">
-                {% translate "All dates are EVE time" %}
+                {% translate "Reinforced structures are marked with a red bar on the left" %}
+                | {% translate "All dates are EVE time" %}
                 | {% translate "Data can be outdated by up to 1 hour due to API caching" %}
                 | {% translate "Last updated" %} {{ last_updated|naturaltime|default:"?" }}
             </p>
@@ -129,7 +127,7 @@
     </div>
 
     <!-- Structure details modal -->
-    <div class="modal" id="modalUpwellDetails" tabindex="-1" role="dialog" aria-labelledby="{% translate 'modalUpwellDetails '%}">
+    <div class="modal" id="modalUpwellDetails" tabindex="-1" role="dialog" aria-labelledby="{% translate 'modalUpwellDetails ' %}">
         <div class="modal-dialog" role="document">
             <div class="modal-content" id="modalUpwellDetailsContent">
                 <div class="modal-header">
@@ -187,9 +185,9 @@
 {% block extra_css %}
     {% include 'bundles/datatables-css-bs5.html' %}
 
-    <link rel="stylesheet" href="{% static 'structures/css/global.css' %}" type="text/css" media="screen">
-    <link rel="stylesheet" href="{% static 'structures/css/main.css' %}" type="text/css" media="screen">
-    <link rel="stylesheet" href="{% static 'structures/css/structures.css' %}" type="text/css" media="screen">
+    <link rel="stylesheet" href="{% static 'structures/css/global.css' %}" media="screen">
+    <link rel="stylesheet" href="{% static 'structures/css/main.css' %}" media="screen">
+    <link rel="stylesheet" href="{% static 'structures/css/structures.css' %}" media="screen">
 {% endblock %}
 
 {% block extra_script %}

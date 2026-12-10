@@ -44,3 +44,18 @@ def _verify_task_config(warnings: list, name: str, obj: dict, task_name: str):
             id="structures.W001",
         )
     )
+
+
+@checks.register()
+def structures_deprecated_settings_check(app_configs, **kwargs):  # noqa: ARG001
+    """Warn about settings that are still set, but no longer have any effect."""
+    if not hasattr(settings, "STRUCTURES_SHOW_JUMP_GATES"):
+        return []
+
+    return [
+        checks.Warning(
+            "STRUCTURES_SHOW_JUMP_GATES is deprecated and has no effect",
+            hint="The jump gates tab is always shown. Please remove this setting.",
+            id="structures.W002",
+        )
+    ]

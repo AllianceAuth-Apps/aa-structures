@@ -4,27 +4,6 @@ Global styles shared by all Kalkoken apps - Version 0.2.0
 
 @media all {
 
-    /* Bootstrap Tabs */
-    .template-light-mode .nav-tabs>li.active>a {
-        background-color: rgb(236, 240, 241) !important;
-        color: rgb(0, 0, 0) !important;
-    }
-
-    .template-dark-mode .nav-tabs>li.active>a {
-        background-color: rgb(70, 69, 69) !important;
-        color: rgb(255, 255, 255) !important;
-    }
-
-    .panel-tabs {
-        border-top: none;
-        border-top-left-radius: 0%;
-        border-top-right-radius: 0%;
-    }
-
-    .btn-tabs {
-        border-width: 0px;
-    }
-
     /* Datatables row group headers */
     .table>tbody>.table-group>td {
         background-color: rgb(105, 105, 105);
@@ -34,14 +13,5 @@ Global styles shared by all Kalkoken apps - Version 0.2.0
 
     .text-tooltip {
         text-decoration: underline dotted;
-    }
-}
-
-@media (min-width: 768px) {
-
-    /* Bootstrap modals */
-    .modal-xl {
-        width: 90%;
-        max-width: 1200px;
     }
 }

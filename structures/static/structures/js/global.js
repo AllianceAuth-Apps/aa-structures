@@ -55,7 +55,7 @@ function dataTableFooterSumColumn(api, columnIdx) {
     };
 
     const columnTotal = api
-        .column(columnIdx)
+        .column(columnIdx, { search: "applied" })
         .data()
         .reduce(function (a, b) {
             return intVal(a) + intVal(b);

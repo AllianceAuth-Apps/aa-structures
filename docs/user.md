@@ -4,7 +4,7 @@ The user manual explains how to use Structure's key features.
 
 ## Localization
 
-Structures has full localization for languages support by Alliance Auth. This chapter describes how to set the language for different parts of the app:
+Structures is available in English and Russian. Other languages supported by Alliance Auth are partly translated or not translated yet. This chapter describes how to set the language for different parts of the app:
 
 ### UI
 
@@ -89,14 +89,15 @@ There are currently two types of generated tags:
 
 **Structures** will automatically create friendly timers from  notifications for Alliance Auth's Structure Timers app. This feature can be configured via [](operations.md#settings).
 
-Timers can be created from the following notification types:
+Timers are created from the following notifications:
 
-- OrbitalReinforced
-- MoonminingExtractionStarted
-- SovStructureReinforced
-- StructureAnchoring (excluding structures anchored in null sec)
-- StructureLostArmor
-- StructureLostShields
+- Customs office reinforced
+- Moon extraction started (the timer is removed again if the extraction is cancelled)
+- Skyhook lost shields
+- Sovereignty structure reinforced
+- Starbase reinforced
+- Structure lost armor
+- Structure lost shields
 
 ## Multiple sync characters
 
@@ -151,13 +152,15 @@ You can adjust maximum time since it's last successful sync before a service is 
 
 PI can be a lucrative income source, both for alliances and characters. But your alliance mates need to know where your alliances' customs offices are in order to use them. To help you with that you can choose to show the customs offices of any owner on a special page. In addition to the exact location that page will also show the current tax rates and the planet type.
 
+The page also includes the skyhooks of that owner. Access and tax are shown as "?" for them, since they only apply to customs offices.
+
 Here is an example:
 
-![example](https://i.imgur.com/5kd20QZ.png)
+![Public customs offices](/_static/img/public_pocos.png)
 
 To enable this feature you need to do 2 things: First, you need to enable the "public" showing of customs offices for an owner. You will find that option on the admin site for Owners:
 
-![Poco options](https://i.imgur.com/BK3MadZ.png)
+![Owner options on the admin site](/_static/img/owner_poco_option.png)
 
 Second, you need to give your users access to the Structures app with the basic access permission. e.g. by adding that permission to the Member state. The pages with the full structures list are hidden behind additional permissions. For details please see [](operations.md#permissions).
 
@@ -181,10 +184,10 @@ Refueled notification are generated once a structure has been refueled and will 
 
 Refueled notifications are available for Upwell structures and POSes, however the POS version is currently experimental.
 
-To enable getting refueled notifications you need to activate this feature with a setting:
+This feature is enabled by default. You can turn it off with a setting:
 
 ```python
-STRUCTURES_FEATURE_REFUELED_NOTIFICATIONS = True
+STRUCTURES_FEATURE_REFUELED_NOTIFICATIONS = False
 ```
 
 ### Structure fuel alerts
@@ -199,7 +202,7 @@ When fuel is down to 3 days, send a warning notification every 12 hours. For thi
 
 - start: 72
 - end: 24
-- interval: 12
+- repeat: 12
 - channel pings: @here
 - color: warning
 
@@ -209,7 +212,7 @@ When fuel is down to 24 hours, send a danger notification every 6 hours and ping
 
 - start: 24
 - end: 0
-- interval: 6
+- repeat: 6
 - channel pings: @everyone
 - color: danger
 

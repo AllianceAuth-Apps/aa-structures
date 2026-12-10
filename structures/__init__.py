@@ -1,4 +1,4 @@
-"""An app for managing EVE Online structures with Alliance Auth."""
+"""Monitor your EVE Online structures and get alerts on Discord. Built for Alliance Auth."""
 
 default_app_config = "structures.apps.StructuresConfig"
 

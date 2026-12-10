@@ -131,10 +131,9 @@ allianceauth = ["allianceauth", "app_utils"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["PLR0914", "PLR0915", "PLR2004", "D", "ARG", "N", "S", "T20"]
+"tools/**" = ["PLR0914", "PLR0915", "PLR2004", "D", "ARG", "N", "S", "T20"]
 "testauth/**" = ["D", "PGH004", "S"]
 "docs/conf.py" = ["A"]
 "structures/admin.py" = ["ARG002", "D102"]
 "structures/core/notification_embeds/*.py" = ["D101", "D107"]
 "structures/views/*.py" = ["ARG001"]
-# outdated dev scripts, not linted until they are fixed
-"structures/tests/testdata/generate_*.py" = ["ALL"]

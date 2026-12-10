@@ -20,8 +20,8 @@ esi = ESIClientProvider(
         "GetCorporationsCorporationIdStructures",
         "GetSovereigntyMap",
         "GetUniverseStructuresStructureId",
-        "PostCorporationsCorporationIdAssetsNames",
         "PostCorporationsCorporationIdAssetsLocations",
+        "PostCorporationsCorporationIdAssetsNames",
     ],
     spec_file=spec_file,
 )

@@ -1,6 +1,4 @@
-"""
-this scripts create a test owner and adds test notifications to it
-"""
+"""Create a test owner with test notifications."""
 
 import datetime as dt
 import json
@@ -12,15 +10,14 @@ start_django()
 
 
 def main():
-
     from django.utils.timezone import now
-    from esi.clients import esi_client_factory
     from eveuniverse.models import EveEntity
 
     from allianceauth.eveonline.models import EveCorporationInfo
 
     from structures.core.notification_types import NotificationType
     from structures.models import Notification, Owner, Structure, Webhook
+    from structures.tests import testdata
 
     # corporation / structure the notifications will be added to
     CORPORATION_ID = 1000127  # Guristas
@@ -29,9 +26,6 @@ def main():
         "load_test_notifications - "
         "script loads test notification into the local database "
     )
-
-    print("Connecting to ESI ...")
-    client = esi_client_factory()
 
     print("Creating base data ...")
     try:
@@ -79,7 +73,8 @@ def main():
     }
     structure, _ = Structure.objects.update_or_create_from_dict(structure, owner)
 
-    p = Path(__file__).parent / "notifications.json"
+    p = Path(testdata.__file__).parent / "notifications.json"
+    notifications: list[dict]
     with p.open(mode="r", encoding="utf-8") as fp:
         notifications = json.load(fp)
 
@@ -90,8 +85,8 @@ def main():
             n["sender_id"] = 1000125  # Concord
         elif n["sender_id"] == 1011:
             n["sender_id"] = 3004029
-        elif n["sender_id"] == 2022:
-            n["sender_id"] = 1000127  # Guristas
+        elif n["sender_id"] == 2001:
+            n["sender_id"] = 98394960
         elif n["sender_id"] == 3001:
             n["sender_id"] = 99010298
         n["text"] = n["text"].replace("1000000000001", str(structure.id))
@@ -110,16 +105,17 @@ def main():
     timestamp_start = now() - dt.timedelta(hours=2)
 
     for n in notifications:
+        notif_id = n["notification_id"]
         notif_type = n["type"]
         if notif_type not in NotificationType.values:
             print(f"Skipping unsupported: {notif_id} {notif_type}")
+            continue
 
-        notif_id = n["notification_id"]
         sender, _ = EveEntity.objects.get_or_create_esi(id=n["sender_id"])
-        text = n["text"] if "text" in n else None
-        is_read = n["is_read"] if "is_read" in n else None
+        text = n.get("text")
+        is_read = n.get("is_read")
         timestamp_start = timestamp_start + dt.timedelta(minutes=5)
-        obj, created = Notification.objects.update_or_create(
+        _, created = Notification.objects.update_or_create(
             notification_id=notif_id,
             owner=owner,
             defaults={
@@ -136,26 +132,6 @@ def main():
             print(f"Created: {notif_id} {notif_type}")
 
     print("DONE")
-
-    """
-    for notification in notifications:
-        dt = datetime.datetime.utcfromtimestamp(notification['timestamp'])
-        dt = pytz.utc.localize(dt)
-        notification['timestamp'] = dt.isoformat()
-
-    with open(
-        file=currentdir + '/td_notifications_2.json',
-        mode='w',
-        encoding='utf-8'
-    ) as f:
-        json.dump(
-            notifications,
-            f,
-            sort_keys=True,
-            indent=4
-        )
-
-    """
 
 
 if __name__ == "__main__":

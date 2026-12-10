@@ -136,5 +136,3 @@ allianceauth = ["allianceauth", "app_utils"]
 "structures/admin.py" = ["ARG002", "D102"]
 "structures/core/notification_embeds/*.py" = ["D101", "D107"]
 "structures/views/*.py" = ["ARG001"]
-# outdated dev scripts, not linted until they are fixed
-"structures/tests/testdata/generate_*.py" = ["ALL"]

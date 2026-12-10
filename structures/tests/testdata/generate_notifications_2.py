@@ -1,44 +1,53 @@
 """Script for creating generated notifications for testing."""
 
-import os
-import sys
-from pathlib import Path
+from datetime import timedelta
+from random import randrange
 
-myauth_dir = Path(__file__).parent.parent.parent.parent.parent / "myauth"
-sys.path.insert(0, str(myauth_dir))
+from app_utils.scripts import start_django
 
-import django
-from django.apps import apps
+start_django()
 
-# init and setup django project
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "myauth.settings.local")
-django.setup()
 
-"""MAIN"""
-import datetime as dt
+def main():
+    from django.utils.timezone import now
 
-from django.utils.timezone import now
+    from allianceauth.eveonline.models import EveCorporationInfo
 
-from allianceauth.eveonline.models import EveCorporationInfo
+    from structures.models import Owner, Structure, Webhook
+    from structures.tests.testdata.factories import (
+        GeneratedNotificationFactory,
+        StarbaseFactory,
+    )
 
-from structures.models import Owner, Webhook  # noqa: E402, E501
-from structures.tests.testdata.factories import GeneratedNotificationFactory
+    # corporation the notifications will be generated for
+    CORPORATION_ID = 1000127  # Guristas
 
-# corporation the notifications will be generated for
-CORPORATION_ID = 1000127  # Guristas
+    try:
+        corporation = EveCorporationInfo.objects.get(corporation_id=CORPORATION_ID)
+    except EveCorporationInfo.DoesNotExist:
+        corporation = EveCorporationInfo.objects.create_corporation(CORPORATION_ID)
+    owner, created = Owner.objects.get_or_create(
+        corporation=corporation, defaults={"is_active": False}
+    )
+    if created and not owner.webhooks.exists():
+        webhook = Webhook.objects.filter(is_active=True, is_default=True).first()
+        if webhook:
+            owner.webhooks.add(webhook)
 
-try:
-    corporation = EveCorporationInfo.objects.get(corporation_id=CORPORATION_ID)
-except EveCorporationInfo.DoesNotExist:
-    corporation = EveCorporationInfo.objects.create_corporation(CORPORATION_ID)
-owner, created = Owner.objects.get_or_create(
-    corporation=corporation, defaults={"is_active": False}
-)
-if created and not owner.webhooks.exists():
-    webhook = Webhook.objects.filter(is_active=True, is_default=True).first()
-    if webhook:
-        owner.webhooks.add(webhook)
+    reinforced_until = now() + timedelta(hours=24)
+    starbase = StarbaseFactory(
+        id=randrange(1_700_000_000_000, 1_800_000_000_000),
+        owner=owner,
+        state=Structure.State.POS_REINFORCED,
+        state_timer_end=reinforced_until,
+    )
+    notif = GeneratedNotificationFactory(
+        owner=owner,
+        details={"reinforced_until": reinforced_until.isoformat()},
+        structures=[starbase],
+    )
+    print(f"Created new generated notification: {notif}")
 
-reinforced_until = now() + dt.timedelta(hours=24)
-notif = GeneratedNotificationFactory(owner=owner)
-print(f"Created new generated notification: {notif}")
+
+if __name__ == "__main__":
+    main()

@@ -566,10 +566,7 @@ class CustomsOfficeFactory(StructureFactory):
     has_core = None
     has_fitting = None
     state = Structure.State.NA
-
-    @factory.lazy_attribute
-    def name(self):
-        return f"Customs Office ({self.eve_planet.name})"
+    name = factory.LazyAttribute(lambda o: o.eve_planet.eve_type.name)
 
     @factory.post_generation
     def poco_details(self, create, extracted, **kwargs):

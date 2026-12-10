@@ -229,8 +229,10 @@ class TestStructure(NoSocketsTestCase):  # noqa: PLR0904
         self.assertEqual(str(obj), expected)
 
     def test_str_poco(self):
-        obj = CustomsOfficeFactory.build(eve_planet__name="Amamake V")
-        expected = "Amamake V - Customs Office (Amamake V)"
+        obj = CustomsOfficeFactory.build(
+            eve_planet__name="Amamake V", name="Planet (Barren)"
+        )
+        expected = "Amamake V - Planet (Barren)"
         self.assertEqual(str(obj), expected)
 
     def test_str_starbase(self):

@@ -9,6 +9,8 @@ start_django()
 
 
 def main():
+    from structure_fittings import add_starbase_fuel
+
     from django.utils.timezone import now
     from eveuniverse.models import EveMoon, EveType
 
@@ -20,7 +22,6 @@ def main():
         GeneratedNotificationFactory,
         StarbaseFactory,
     )
-    from structures.tests.testdata.fittings import add_starbase_fuel
 
     # corporation the notifications will be generated for
     CORPORATION_ID = 1000127  # Guristas

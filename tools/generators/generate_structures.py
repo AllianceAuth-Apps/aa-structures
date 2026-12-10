@@ -91,6 +91,13 @@ def make_upwell_params(num: int, reinforced_count: int) -> dict:
 
 
 def main():  # ruff: ignore[too-many-branches]
+    from structure_fittings import (
+        FittingGenerator,
+        add_starbase_fuel,
+        add_starbase_modules,
+        preload_types,
+    )
+
     from eveuniverse.models import EveMoon, EvePlanet, EveSolarSystem, EveType
 
     from allianceauth.eveonline.models import EveCorporationInfo
@@ -103,12 +110,6 @@ def main():  # ruff: ignore[too-many-branches]
         StarbaseFactory,
         StructureFactory,
         WebhookFactory,
-    )
-    from structures.tests.testdata.fittings import (
-        FittingGenerator,
-        add_starbase_fuel,
-        add_starbase_modules,
-        preload_types,
     )
 
     print(

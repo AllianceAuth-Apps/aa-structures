@@ -17,6 +17,7 @@ def main():
 
     from structures.core.notification_types import NotificationType
     from structures.models import Notification, Owner, Structure, Webhook
+    from structures.tests import testdata
 
     # corporation / structure the notifications will be added to
     CORPORATION_ID = 1000127  # Guristas
@@ -72,7 +73,7 @@ def main():
     }
     structure, _ = Structure.objects.update_or_create_from_dict(structure, owner)
 
-    p = Path(__file__).parent / "notifications.json"
+    p = Path(testdata.__file__).parent / "notifications.json"
     notifications: list[dict]
     with p.open(mode="r", encoding="utf-8") as fp:
         notifications = json.load(fp)

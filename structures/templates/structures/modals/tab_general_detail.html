@@ -36,14 +36,14 @@
         {% list_title _("State") %}
 
         <li class="list-group-item">
-            <p class="list-group-item-text">
+            <div class="d-flex w-100 justify-content-between">
                 {% translate "State" %}
                 {% if structure.is_reinforced %}
-                    <span class="text-danger pull-right"><strong>{{ structure.get_state_display }}</strong></span>
+                    <span class="text-danger"><strong>{{ structure.get_state_display }}</strong></span>
                 {% else %}
-                    <span class="pull-right">{{ structure.get_state_display }}</span>
+                    <span>{{ structure.get_state_display }}</span>
                 {% endif %}
-            </p>
+            </div>
         </li>
 
         {% list_item _("Timer Start") structure.state_timer_start|date:"Y-m-d H:i"|default:"-" %}

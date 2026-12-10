@@ -10,15 +10,15 @@
     <ul class="nav nav-tabs" role="tablist">
 
         <li role="presentation" class="nav-item me-auto">
-            <button class="nav-link active" aria-controls="orbitals" role="tab" data-bs-toggle="tab" data-bs-target="#pocos">
+            <button class="nav-link active" aria-controls="orbitals" role="tab" data-bs-toggle="tab" data-bs-target="#orbitals">
                 {% translate "Customs Offices" %} <small>({{ pocos_count|default:"-" }})</small>
             </button>
         </li>
 
         <li role="presentation" class="nav-item">
-            <form class="form-inline">
+            <form>
                 <select
-                    class="form-control"
+                    class="form-select"
                     name="character_id"
                     style="height: auto;"
                     onchange="this.form.submit()"

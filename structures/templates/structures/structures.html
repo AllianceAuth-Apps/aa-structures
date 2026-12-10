@@ -110,10 +110,10 @@
                         {% bootstrap_form tags_filter_form %}
                     </div>
                     <div class="modal-footer">
-                        <a class="btn btn-secondary pull-left" href="{% url 'structures:index' %}" role="button">
+                        <a class="btn btn-secondary" href="{% url 'structures:index' %}" role="button">
                             {% translate "Reset Filter" %}
                         </a>
-                        <a class="btn btn-secondary pull-left" href="{% url 'structures:structure_list' %}" role="button">
+                        <a class="btn btn-secondary me-auto" href="{% url 'structures:structure_list' %}" role="button">
                             {% translate "Clear Filter" %}
                         </a>
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">

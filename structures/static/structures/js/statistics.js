@@ -76,6 +76,7 @@ $(document).ready(function () {
             ],
             autoSize: false,
             bootstrap: true,
+            bootstrap_version: 5,
         },
         footerCallback: function (row, data, start, end, display) {
             const api = this.api();

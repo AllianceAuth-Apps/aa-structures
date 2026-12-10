@@ -44,6 +44,10 @@ $(document).ready(function () {
                 render: $.fn.dataTable.render.number(",", ".", 0),
             },
             {
+                data: "skyhook_count",
+                render: $.fn.dataTable.render.number(",", ".", 0),
+            },
+            {
                 data: "starbase_count",
                 render: $.fn.dataTable.render.number(",", ".", 0),
             },
@@ -61,11 +65,11 @@ $(document).ready(function () {
         paging: dataExport.data_tables_paging,
         pageLength: dataExport.data_tables_page_length,
         order: [[0, "asc"]],
-        columnDefs: [{ visible: false, targets: [8] }],
+        columnDefs: [{ visible: false, targets: [9] }],
         filterDropDown: {
             columns: [
                 {
-                    idx: 8,
+                    idx: 9,
                     title: filterTitles.alliance,
                     maxWidth: "11em",
                 },
@@ -84,6 +88,7 @@ $(document).ready(function () {
             dataTableFooterSumColumn(api, summary_total_idx_start + 4);
             dataTableFooterSumColumn(api, summary_total_idx_start + 5);
             dataTableFooterSumColumn(api, summary_total_idx_start + 6);
+            dataTableFooterSumColumn(api, summary_total_idx_start + 7);
         },
     });
 });

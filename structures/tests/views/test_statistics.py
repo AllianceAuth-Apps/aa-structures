@@ -8,6 +8,7 @@ from structures.tests.testdata.factories import (
     EveCorporationInfoFactory,
     OwnerFactory,
     RefineryFactory,
+    SkyhookFactory,
     StarbaseFactory,
     StructureFactory,
     UserMainBasicFactory,
@@ -31,6 +32,7 @@ class TestStatistics(TestCase):
         StructureFactory(owner=owner)
         RefineryFactory(owner=owner)
         CustomsOfficeFactory.create_batch(size=4, owner=owner)
+        SkyhookFactory.create_batch(size=2, owner=owner)
         StarbaseFactory.create_batch(size=3, owner=owner)
         cls.character = EveCharacterFactory(corporation=cls.corporation)
 
@@ -52,8 +54,9 @@ class TestStatistics(TestCase):
         self.assertEqual(obj["refinery_count"], 1)
         self.assertEqual(obj["other_count"], 0)
         self.assertEqual(obj["poco_count"], 4)
+        self.assertEqual(obj["skyhook_count"], 2)
         self.assertEqual(obj["starbase_count"], 3)
-        self.assertEqual(obj["total"], 9)
+        self.assertEqual(obj["total"], 11)
 
     def test_should_return_no_summary_data_without_permission(self):
         # given

@@ -4,15 +4,13 @@ from typing_extensions import override
 
 from django.apps import AppConfig
 
-from structures import __version__
-
 
 class StructuresConfig(AppConfig):
     """App config for Structures."""
 
     name = "structures"
     label = "structures"
-    verbose_name = f"Structures v{__version__}"
+    verbose_name = "Structures"
 
     @override
     def ready(self) -> None:

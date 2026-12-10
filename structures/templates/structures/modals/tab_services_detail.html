@@ -4,14 +4,14 @@
 <ul class="list-group">
     {% for service in services %}
         <li class="list-group-item">
-            <p class="list-group-item-text">
+            <div class="d-flex w-100 justify-content-between">
                 {{ service.name }}
                 {% if service.state == service.State.ONLINE %}
-                    <span class="text-success pull-right">{{ service.get_state_display }}</span>
+                    <span class="text-success">{{ service.get_state_display }}</span>
                 {% else %}
-                    <span class="text-danger pull-right"><strong>{{ service.get_state_display }}</strong></span>
+                    <span class="text-danger"><strong>{{ service.get_state_display }}</strong></span>
                 {% endif %}
-            </p>
+            </div>
         </li>
     {% endfor %}
 </ul>

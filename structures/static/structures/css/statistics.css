@@ -41,6 +41,11 @@
         vertical-align: middle;
     }
 
+    #tab_summary tbody td:nth-child(9) {
+        text-align: center;
+        vertical-align: middle;
+    }
+
     #tab_summary tfoot th:nth-child(2) {
         text-align: center;
         vertical-align: middle;
@@ -72,6 +77,11 @@
     }
 
     #tab_summary tfoot th:nth-child(8) {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    #tab_summary tfoot th:nth-child(9) {
         text-align: center;
         vertical-align: middle;
     }

@@ -74,6 +74,9 @@ def structure_summary_data(request: HttpRequest) -> JsonResponse:
         )
         .annotate(poco_count=Count("id", filter=Q(eve_type=EveTypeId.CUSTOMS_OFFICE)))
         .annotate(
+            skyhook_count=Count("id", filter=Q(eve_type=EveTypeId.ORBITAL_SKYHOOK))
+        )
+        .annotate(
             starbase_count=Count(
                 "id", filter=Q(eve_type__eve_group__eve_category=EveCategoryId.STARBASE)
             )
@@ -87,7 +90,12 @@ def structure_summary_data(request: HttpRequest) -> JsonResponse:
             - row["refinery_count"]
             - row["citadel_count"]
         )
-        total = row["upwell_count"] + row["poco_count"] + row["starbase_count"]
+        total = (
+            row["upwell_count"]
+            + row["poco_count"]
+            + row["skyhook_count"]
+            + row["starbase_count"]
+        )
 
         corporation_id = row["corporation_id"]
         corporation_name = row["corporation_name"]
@@ -118,6 +126,7 @@ def structure_summary_data(request: HttpRequest) -> JsonResponse:
                 "refinery_count": row["refinery_count"],
                 "other_count": other_count,
                 "poco_count": row["poco_count"],
+                "skyhook_count": row["skyhook_count"],
                 "starbase_count": row["starbase_count"],
                 "total": total,
             }

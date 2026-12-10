@@ -12,18 +12,15 @@ $(document).ready(function () {
     const filterTitles = dataExport.filter_titles;
 
     /* show last selected tab or default */
-    let tabId = "";
-    if (tabId != "") {
-        setCookie(COOKIE_LAST_TAB_ID, tabId, 1);
-    } else {
-        tabId = getCookie(COOKIE_LAST_TAB_ID);
-        if (tabId == "") tabId = "structures";
-    }
-    $('a[href="#' + tabId + '"]').tab("show");
+    const tabId = getCookie(COOKIE_LAST_TAB_ID) || "structures";
+    const lastTab = document.querySelector(
+        `button[data-bs-toggle="tab"][data-bs-target="#${tabId}"]`
+    );
+    if (lastTab) bootstrap.Tab.getOrCreateInstance(lastTab).show();
 
     /* remember last selected tab */
-    $('a[data-bs-toggle="tab"]').on("shown.bs.tab", function (e) {
-        const selectedTabId = $(e.target).attr("href").substr(1);
+    $('button[data-bs-toggle="tab"]').on("shown.bs.tab", function (e) {
+        const selectedTabId = $(e.target).attr("data-bs-target").slice(1);
         setCookie(COOKIE_LAST_TAB_ID, selectedTabId, COOKIE_LAST_TAB_HOURS);
     });
 
@@ -83,7 +80,7 @@ $(document).ready(function () {
         pageLength: dataExport.data_tables_page_length,
         createdRow: function (row, data, dataIndex) {
             if (data["is_reinforced"]) {
-                $(row).addClass("danger");
+                $(row).addClass("table-danger");
             }
         },
     };
@@ -462,7 +459,7 @@ $(document).ready(function () {
         },
         createdRow: function (row, data, dataIndex) {
             if (data["is_reinforced"]) {
-                $(row).addClass("danger");
+                $(row).addClass("table-danger");
             }
         },
     });

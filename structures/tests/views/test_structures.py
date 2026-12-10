@@ -791,6 +791,27 @@ class TestStructureFittingModal(TestCase):
         with self.assertRaises(Http404):
             structures.structure_details(request, other_structure.id)
 
+    def test_should_show_next_reinforcement_hour_at_midnight(self):
+        # given
+        structure = StructureFactory(owner=self.structure.owner, next_reinforce_hour=0)
+        user = UserMainFactory(
+            main_character__character=self.character,
+            permissions__=[
+                "structures.basic_access",
+                "structures.view_corporation_structures",
+                "structures.view_structure_fit",
+            ],
+        )
+        request = self.factory.get("/")
+        request.user = user
+        # when
+        response = structures.structure_details(request, structure.id)
+        # then
+        self.assertRegex(
+            response.content.decode(),
+            r"Next Reinforcement Hour\s*<span>\s*0\s*</span>",
+        )
+
 
 class TestDetailsModal(TestCase):
     @classmethod

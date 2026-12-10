@@ -58,7 +58,7 @@
     {% endif %}
 
     {% if structure.is_upwell_structure %}
-        {% list_item _("Next Reinforcement Hour") structure.next_reinforce_hour|default:"-" %}
+        {% list_item _("Next Reinforcement Hour") structure.next_reinforce_hour|default_if_none:"-" %}
     {% endif %}
 
     {% if structure.is_upwell_structure %}

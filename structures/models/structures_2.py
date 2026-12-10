@@ -251,7 +251,7 @@ class StarbaseDetail(models.Model):
 
         Estimate will vary due to server caching of remaining fuel blocks.
         """
-        if self.structure.state is Structure.State.POS_OFFLINE:
+        if self.structure.state == Structure.State.POS_OFFLINE:
             return None
 
         fuel = self.fuels.filter(eve_type__eve_group_id=EveGroupId.FUEL_BLOCK).first()

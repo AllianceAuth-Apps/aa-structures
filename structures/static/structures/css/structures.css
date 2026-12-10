@@ -12,19 +12,21 @@
         vertical-align: top;
     }
 
-    /* theme link colors can be unreadable on the red background */
-    .structures-table>tbody>tr.table-danger a:not(.btn) {
-        color: inherit;
+    /* reinforced status: colored stripe on the left edge of the row.
+    Drawn inside the cell, because a border would sit outside
+    the inset box-shadow Bootstrap uses for striping and hover. */
+    .structures-table>tbody>tr.structure-reinforced>td:first-child {
+        position: relative;
     }
 
-    /* yellow is hard to see on the red background */
-    .structures-table>tbody>tr.table-danger .text-warning {
-        color: inherit !important;
-    }
-
-    /* red badges would blend into the red background */
-    .structures-table>tbody>tr.table-danger .badge.text-bg-danger {
-        box-shadow: 0 0 0 1px currentcolor;
+    .structures-table>tbody>tr.structure-reinforced>td:first-child::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 4px;
+        background-color: var(--bs-danger);
     }
 
     /* structures */

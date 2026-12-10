@@ -80,7 +80,7 @@ $(document).ready(function () {
         pageLength: dataExport.data_tables_page_length,
         createdRow: function (row, data, dataIndex) {
             if (data["is_reinforced"]) {
-                $(row).addClass("table-danger");
+                $(row).addClass("structure-reinforced");
             }
         },
     };
@@ -459,7 +459,7 @@ $(document).ready(function () {
         },
         createdRow: function (row, data, dataIndex) {
             if (data["is_reinforced"]) {
-                $(row).addClass("table-danger");
+                $(row).addClass("structure-reinforced");
             }
         },
     });

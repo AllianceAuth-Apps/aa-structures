@@ -113,18 +113,12 @@ def structure_list(request: HttpRequest):
             tags = list(StructureTag.objects.filter(name__in=tags_parsed))
         form = TagsFilterForm(initial={tag.name: True for tag in tags})
 
-    structures_count = _structures_query(
-        request.user, StructureSelection.STRUCTURES, tags
-    ).count()
-    orbitals_count = _structures_query(
-        request.user, StructureSelection.ORBITALS, tags
-    ).count()
-    starbases_count = _structures_query(
-        request.user, StructureSelection.STARBASES, tags
-    ).count()
-    jump_gates_count = _structures_query(
-        request.user, StructureSelection.JUMP_GATES, tags
-    ).count()
+    def reinforced_count(selection: StructureSelection) -> int:
+        return (
+            _structures_query(request.user, selection, tags)
+            .filter(state__in=Structure.State.reinforced_states())
+            .count()
+        )
 
     data_export = add_common_data_export(_construct_data_export(request, tags))
 
@@ -133,10 +127,10 @@ def structure_list(request: HttpRequest):
         "tags_filter_form": form,
         "tags_exist": StructureTag.objects.exists(),
         "show_jump_gates_tab": STRUCTURES_SHOW_JUMP_GATES,
-        "structures_count": structures_count,
-        "orbitals_count": orbitals_count,
-        "starbases_count": starbases_count,
-        "jump_gates_count": jump_gates_count,
+        "structures_reinforced_count": reinforced_count(StructureSelection.STRUCTURES),
+        "orbitals_reinforced_count": reinforced_count(StructureSelection.ORBITALS),
+        "starbases_reinforced_count": reinforced_count(StructureSelection.STARBASES),
+        "jump_gates_reinforced_count": reinforced_count(StructureSelection.JUMP_GATES),
         "data_export": data_export,
     }
     return render(request, "structures/structures.html", add_common_context(context))

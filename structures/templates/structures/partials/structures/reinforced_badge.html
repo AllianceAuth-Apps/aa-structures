@@ -1,0 +1,7 @@
+{% load i18n %}
+
+{% if count %}
+    <span class="badge text-bg-danger" title="{% blocktranslate count counter=count %}{{ counter }} reinforced{% plural %}{{ counter }} reinforced{% endblocktranslate %}">
+        {{ count }}<span class="visually-hidden"> {% translate "reinforced" %}</span>
+    </span>
+{% endif %}

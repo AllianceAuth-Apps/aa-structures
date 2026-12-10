@@ -417,7 +417,7 @@ $(document).ready(function () {
         pageLength: dataExport.data_tables_page_length,
         order: [[1, "asc"]],
         columnDefs: [
-            { sortable: false, targets: [7] },
+            { sortable: false, targets: [6, 7] },
             { visible: false, targets: [8, 9, 10, 11, 12, 13, 14, 15] },
         ],
         filterDropDown: {

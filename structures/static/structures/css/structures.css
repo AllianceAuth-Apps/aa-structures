@@ -23,6 +23,21 @@
         vertical-align: top;
     }
 
+    /* theme link colors can be unreadable on the red background */
+    .structures-table>tbody>tr.table-danger a:not(.btn) {
+        color: inherit;
+    }
+
+    /* yellow is hard to see on the red background */
+    .structures-table>tbody>tr.table-danger .text-warning {
+        color: inherit !important;
+    }
+
+    /* red badges would blend into the red background */
+    .structures-table>tbody>tr.table-danger .badge.text-bg-danger {
+        box-shadow: 0 0 0 1px currentcolor;
+    }
+
     /* structures */
 
     #tab_structures tbody td:nth-child(1) {

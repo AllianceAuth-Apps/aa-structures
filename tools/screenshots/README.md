@@ -6,8 +6,8 @@ These scripts take the screenshots used in the documentation (`docs/_static/img/
 
 ## Prerequisites
 
-- An Alliance Auth dev site with Structures installed in editable mode (`pip install -e`) and a superuser
-- Structures with tags on the dev site, e.g. from `tools/generators/generate_structures.py`
+- An Alliance Auth dev site with Structures installed in editable mode (`pip install -e`) and a superuser with a main character
+- Structures on the dev site from `tools/generators/generate_structures.py`, which also adds tags, tax rates and public customs offices
 - Playwright with Chromium, installed into the dev venv from the repo root:
 
   ```sh
@@ -27,7 +27,13 @@ Commands with `manage.py` run in the folder of your dev site, all other commands
    python manage.py runserver
    ```
 
-2. Create a login session for a superuser. Without `SCREENSHOT_USER` the first active superuser is used:
+2. Create the structure fuel alert config shown in `fuel_alert_config`, if it does not exist yet:
+
+   ```sh
+   python manage.py shell < <repo>/tools/screenshots/test_data.py
+   ```
+
+3. Create a login session for a superuser. Without `SCREENSHOT_USER` the first active superuser with a main character is used. Running it again replaces the previous session:
 
    ```sh
    SCREENSHOT_USER=<username> python manage.py shell < <repo>/tools/screenshots/make_session.py
@@ -35,7 +41,7 @@ Commands with `manage.py` run in the folder of your dev site, all other commands
 
    This writes the session key to `.temp/screenshots/session.json`, which is gitignored.
 
-3. Take the screenshots, either all or only some:
+4. Take the screenshots, either all or only some:
 
    ```sh
    python tools/screenshots/shoot.py
@@ -47,9 +53,9 @@ Commands with `manage.py` run in the folder of your dev site, all other commands
 
    Detail modals open from the first row of their tab that has a details button. To use another row, give a text from that row, e.g. `--row structure_fitting=Jita`.
 
-4. Check the screenshots and copy the ones you want to `docs/_static/img/`. Build the docs to make sure all images are found.
+5. Check the screenshots and copy the ones you want to `docs/_static/img/`. Build the docs to make sure all images are found.
 
-5. Delete the login session:
+6. Delete the login session:
 
    ```sh
    DELETE_SESSION=1 python manage.py shell < <repo>/tools/screenshots/make_session.py

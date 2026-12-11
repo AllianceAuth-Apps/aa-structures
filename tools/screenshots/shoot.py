@@ -20,6 +20,7 @@ STRUCTURE_LIST = "/structures/list"
 TALL = 2400  # window height for content longer than a screen
 TAG_ROWS = 3  # table rows shown in tag_labels
 ADMIN_WIDTH = 900  # window width for admin forms, which are narrow
+FUEL_ALERT = (72, 24, 12)  # start, end, repeat of the config from test_data.py
 
 # Whole pages: screenshot name -> (path, tab id or None, table rows or None).
 # Shown with the AA menu bar, cut off below the page content.
@@ -146,10 +147,11 @@ class Shooter:
         self.page.screenshot(path=path, full_page=True, clip=box)
 
     def fuel_alert_config(self, path: Path):
-        """Change form of the first structure fuel alert config, cut off below it."""
+        """Change form of the fuel alert config from test_data.py, cut off below it."""
         self.page.set_viewport_size({"width": ADMIN_WIDTH, "height": 700})
         self.page.goto(
-            f"{self.base_url}/admin/structures/fuelalertconfig/",
+            f"{self.base_url}/admin/structures/fuelalertconfig/"
+            f"?start={FUEL_ALERT[0]}&end={FUEL_ALERT[1]}&repeat={FUEL_ALERT[2]}",
             wait_until="networkidle",
         )
         self.page.locator("#result_list tbody tr a").first.click()

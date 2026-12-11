@@ -58,8 +58,7 @@ class TestBilType(TestCase):
 
 class TestNotificationEmbeds(TestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
 
     def test_should_create_obj_from_notification(self):
@@ -88,8 +87,7 @@ class TestNotificationEmbeds(TestCase):
 
 class TestNotificationEmbedsGenerate(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         alliance = EveAllianceInfoFactory(alliance_id=3001)
         corporation = EveCorporationInfoFactory(corporation_id=2001, alliance=alliance)
         cls.owner = OwnerFactory(corporation=corporation, is_alliance_main=True)
@@ -368,8 +366,7 @@ class TestGeneratedNotification(NoSocketsTestCase):
 
 class TestEveNotificationEmbeds(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
         cls.solar_system = EveSolarSystemFactory()
         cls.structure_type = TCUTypeFactory()
@@ -428,8 +425,7 @@ class TestEveNotificationEmbeds(NoSocketsTestCase):
 
 class TestNotificationStructureReinforceChange(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
 
     def test_should_batch_fetch_structures_and_handle_missing_ones(self):

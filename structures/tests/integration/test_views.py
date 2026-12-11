@@ -26,8 +26,7 @@ COMMON_PATH = "structures.views.common"
 
 class TestStructureListView(TestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.user = UserMainDefaultFactory()
         cls.owner = OwnerFactory(user=cls.user)
 
@@ -91,8 +90,7 @@ class TestStructureListView(TestCase):
 
 class TestStatisticsView(TestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.user = UserMainDefaultFactory()
         cls.owner = OwnerFactory(user=cls.user)
 
@@ -115,8 +113,7 @@ class TestStatisticsView(TestCase):
 
 class TestPocoView(TestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         character = EveCharacterFactory(character_name="Bruce Wayne")
         cls.user = UserMainBasicFactory(main_character__character=character)
         cls.owner = OwnerFactory(are_pocos_public=True)

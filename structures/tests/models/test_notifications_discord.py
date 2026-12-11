@@ -24,8 +24,7 @@ if "discord" in app_labels():
     @patch(MODULE_PATH + ".Webhook.send_message", spec=True)
     class TestGroupPings(NoSocketsTestCase):
         @classmethod
-        def setUpClass(cls):
-            super().setUpClass()
+        def setUpTestData(cls):
 
             cls.group_1 = Group.objects.create(name="Dummy Group 1")
             cls.group_2 = Group.objects.create(name="Dummy Group 2")

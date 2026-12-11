@@ -29,8 +29,7 @@ if "timerboard" in app_labels():
     @patch("structuretimers.models.STRUCTURETIMERS_NOTIFICATIONS_ENABLED", False)
     class TestNotificationAddToTimerboard(NoSocketsTestCase):
         @classmethod
-        def setUpClass(cls):
-            super().setUpClass()
+        def setUpTestData(cls):
             alliance = EveAllianceInfoFactory(alliance_id=3001)
             corporation = EveCorporationInfoFactory(
                 corporation_id=2001, alliance=alliance

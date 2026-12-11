@@ -239,8 +239,7 @@ class TestFetchNotificationsEsi(TestCaseWithClearCache):
 @patch(NOTIFICATIONS_PATH + ".Webhook.send_message", spec=True)
 class TestSendNewNotifications(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory(
             is_alliance_main=True, webhooks=False, forwarding_last_update_at=None
         )
@@ -390,8 +389,7 @@ class TestSendNewNotifications(NoSocketsTestCase):
 
 class TestOwnerUpdateAssetEsi(TestCaseWithClearCache):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.character = EveCharacterFactory()
         cls.user = UserMainDefaultOwnerFactory(main_character__character=cls.character)
         cls.owner = OwnerFactory(
@@ -790,8 +788,7 @@ class TestOwnerUpdateAssetEsi(TestCaseWithClearCache):
 @patch(OWNERS_PATH + ".EveSolarSystem.nearest_celestial")
 class TestOwnerUpdateSkyhooks(TestCaseWithClearCache):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.character = EveCharacterFactory()
         cls.user = UserMainDefaultOwnerFactory(main_character__character=cls.character)
         cls.owner = OwnerFactory(
@@ -1033,8 +1030,7 @@ class TestOwnerToken(NoSocketsTestCase):
 @patch(OWNERS_PATH + ".notify_admins")
 class TestOwnerUpdateIsUp(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
 
         cls.corporation = EveCorporationInfoFactory()
 

@@ -52,8 +52,7 @@ class MockRequest:
 
 class TestFuelNotificationConfigAdminView(TestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.defaults = {
             "is_enabled": True,
             "channel_ping_type": Webhook.PingType.HERE,

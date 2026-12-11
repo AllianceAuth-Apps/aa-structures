@@ -36,8 +36,7 @@ MODULE_PATH = "structures.models.notifications"
 
 class TestNotification(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
         load_notification_entities(cls.owner)
         load_notification_objects(cls.owner)
@@ -188,8 +187,7 @@ class TestNotificationFilterForAllianceLevel(NoSocketsTestCase):
 
 class TestNotificationCreateFromStructure(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         EveEntityCorporationFactory(id=1000137, name="DED")
         cls.owner = OwnerFactory()
 
@@ -594,8 +592,7 @@ class TestNotificationSendToConfiguredWebhooks(NoSocketsTestCase):
 @patch(MODULE_PATH + ".Webhook.send_message")
 class TestNotificationSendToWebhook(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         EveEntityCorporationFactory(id=1000137, name="DED")
 
     def test_should_override_ping_type(self, mock_send_message):
@@ -812,8 +809,7 @@ class TestNotificationSendMessage2(NoSocketsTestCase):
 @patch(MODULE_PATH + ".Webhook.send_message", spec=True)
 class TestNotificationPings(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         corporation = EveEntityCorporationFactory()
         solar_system = EveSolarSystemNullSecFactory()
         IHUBTypeFactory()

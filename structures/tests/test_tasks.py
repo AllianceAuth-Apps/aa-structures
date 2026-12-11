@@ -174,8 +174,7 @@ class TestUpdateOwnerAsset(TestCase):
 @patch(MODULE_PATH + ".process_notifications_for_owner", spec=True)
 class TestFetchAllNotifications(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.user = UserMainDefaultOwnerFactory()
         cls.owner = OwnerFactory(user=cls.user, is_alliance_main=True)
 
@@ -263,8 +262,7 @@ class TestFetchAllNotifications(NoSocketsTestCase):
 @patch("structures.models.notifications.Webhook.send_test_message", spec=True)
 class TestSendTestNotification(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.user = UserMainDefaultOwnerFactory()
         cls.owner = OwnerFactory(user=cls.user, is_alliance_main=True)
 
@@ -300,8 +298,7 @@ class TestSendTestNotification(NoSocketsTestCase):
 @patch("structures.models.notifications.Notification.update_related_structures")
 class TestUpdateNotificationsStructureRelations(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory(is_alliance_main=True)
 
     def test_should_run_updates(self, mock_update_related_structures):

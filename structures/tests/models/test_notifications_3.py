@@ -54,8 +54,7 @@ class TestGeneratedNotification(NoSocketsTestCase):
 
 class TestGeneratedNotificationManagerCreatePosReinforced(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
 
     def test_should_create_new_notif(self):
@@ -150,8 +149,7 @@ class TestGeneratedNotificationManagerCreatePosReinforced(NoSocketsTestCase):
 @mock.patch("structures.core.notification_timers.add_or_remove_timer")
 class TestProcessTimers(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
 
     @mock.patch(MODULE_PATH + ".STRUCTURES_ADD_TIMERS", True)
@@ -202,8 +200,7 @@ class TestProcessTimers(NoSocketsTestCase):
 @mock.patch(TIMERS_MODULE_PATH + ".STRUCTURES_MOON_EXTRACTION_TIMERS_ENABLED", True)
 class TestMoonExtractionCancelledTimer(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
         load_notification_entities(cls.owner)
 

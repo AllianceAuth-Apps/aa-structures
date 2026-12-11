@@ -39,7 +39,6 @@ class TestStructureFuelAlerts(NoSocketsTestCase):
         load_notification_entities(cls.owner)
         load_notification_objects(cls.owner)
         cls.webhook = cls.owner.webhooks.first()
-        print()
 
     def test_should_output_str(self, mock_send_message):
         # given

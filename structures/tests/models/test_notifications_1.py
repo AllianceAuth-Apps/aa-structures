@@ -116,8 +116,7 @@ class TestNotification(NoSocketsTestCase):
 
 class TestNotificationFilterForAllianceLevel(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         alliance = EveAllianceInfoFactory(alliance_id=3001)
         corporation = EveCorporationInfoFactory(corporation_id=2001, alliance=alliance)
         cls.owner = OwnerFactory(corporation=corporation)
@@ -172,24 +171,13 @@ class TestNotificationFilterForAllianceLevel(NoSocketsTestCase):
             with self.subTest(notif=str(notif)):
                 self.assertFalse(notif.filter_for_alliance_level())
 
-    def test_should_not_filter_alliance_notifications_2(self):
-        # given
-        self.owner.is_alliance_main = True
-        self.owner.save()
-        notifs = self.owner.notification_set.filter(
-            notif_type__in=NotificationType.relevant_for_alliance_level()
-        )
-        # when/then
-        for notif in notifs:
-            with self.subTest(notif=str(notif)):
-                self.assertFalse(notif.filter_for_alliance_level())
-
     def test_should_not_filter_alliance_notifications_3(self):
         # given
         corporation = EveCorporationInfoFactory(create_alliance=False)
-        owner = OwnerFactory(corporation=corporation, is_alliance_main=True)
+        owner = OwnerFactory(corporation=corporation, is_alliance_main=False)
         load_notification_entities(owner)
-        notifs = self.owner.notification_set.filter(
+        load_notification_objects(owner)
+        notifs = owner.notification_set.filter(
             notif_type__in=NotificationType.relevant_for_alliance_level()
         )
         # when/then

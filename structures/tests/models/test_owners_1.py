@@ -46,8 +46,7 @@ def _add_other_token(user):
 
 class TestOwner(TestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.alliance = EveAllianceInfoFactory(
             alliance_name="Wayne Enterprises", alliance_ticker="WYE"
         )
@@ -314,7 +313,7 @@ class TestOwnerFetchToken(TestCase):
         self, mock_notify_admins, mock_notify
     ):
         # given
-        owner = OwnerFactory(characters=False)
+        owner = OwnerFactory()
         # when/then
         with self.assertRaises(TokenError):
             owner.fetch_token()
@@ -438,7 +437,7 @@ class TestOwnerFetchToken(TestCase):
         self, mock_notify_admins, mock_notify
     ):
         # given
-        owner = OwnerFactory(characters=False)
+        owner = OwnerFactory()
         character_1 = OwnerCharacterFactory(
             owner=owner,
             notifications_last_used_at=dt.datetime(
@@ -467,7 +466,7 @@ class TestOwnerFetchToken(TestCase):
         self, mock_notify_admins, mock_notify
     ):
         # given
-        owner = OwnerFactory(characters=False)
+        owner = OwnerFactory()
         character_1 = OwnerCharacterFactory(
             owner=owner,
             notifications_last_used_at=dt.datetime(
@@ -494,7 +493,7 @@ class TestOwnerFetchToken(TestCase):
 
     def test_should_not_rotate_skipped_character(self, mock_notify_admins, mock_notify):
         # given
-        owner = OwnerFactory(characters=False)
+        owner = OwnerFactory()
         last_used_at = dt.datetime(2021, 1, 1, 1, 0, tzinfo=dt.timezone.utc)
         character_1 = OwnerCharacterFactory(
             owner=owner, notifications_last_used_at=last_used_at
@@ -540,7 +539,7 @@ class TestOwnerFetchToken(TestCase):
         self, mock_notify_admins, mock_notify
     ):
         # given
-        owner = OwnerFactory(characters=False)
+        owner = OwnerFactory()
         character_1 = OwnerCharacterFactory(
             owner=owner,
             notifications_last_used_at=dt.datetime(
@@ -605,7 +604,7 @@ class TestOwnerFetchToken(TestCase):
         self, mock_notify_admins, mock_notify
     ):
         # given
-        owner = OwnerFactory(characters=False)
+        owner = OwnerFactory()
         character_1 = OwnerCharacterFactory(
             owner=owner,
             structures_last_used_at=dt.datetime(
@@ -700,7 +699,7 @@ class TestOwnerCharacters(TestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.owner = OwnerFactory()
+        cls.owner = OwnerFactory(characters=True)
 
     def test_should_add_new_character(self):
         # given
@@ -752,7 +751,7 @@ class TestOwnerCharacters(TestCase):
 
     def test_should_count_characters_when_empty(self):
         # given
-        owner = OwnerFactory(characters=False)
+        owner = OwnerFactory()
         # when
         result = owner.valid_characters_count()
         # then
@@ -778,7 +777,7 @@ class TestOwnerDeleteCharacter(TestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.owner = OwnerFactory(characters=False)
+        cls.owner = OwnerFactory()
 
     def test_should_delete_character_and_notify(self, mock_notify_admins, mock_notify):
         # given
@@ -807,7 +806,7 @@ class TestOwnerDisableCharacters(TestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.owner = OwnerFactory(characters=False)
+        cls.owner = OwnerFactory()
 
     def test_should_disable_character_and_notify(self, mock_notify_admins, mock_notify):
         # given

@@ -491,9 +491,9 @@ class TestOwnerAdmin(TestCase):
     @patch(MODULE_PATH + ".OwnerAdmin.message_user", spec=True)
     def test_action_reset_characters(self, mock_message_user):
         # given
-        owner_1 = OwnerFactory(characters=False)
+        owner_1 = OwnerFactory()
         character_1 = OwnerCharacterFactory(owner=owner_1, is_enabled=False)
-        owner_2 = OwnerFactory(characters=False)
+        owner_2 = OwnerFactory()
         character_2 = OwnerCharacterFactory(owner=owner_2, is_enabled=False)
         # when
         queryset = Owner.objects.filter(pk=owner_1.pk)

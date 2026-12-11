@@ -26,10 +26,11 @@ MODULE_PATH = "structures.models.owners"
 @patch(MODULE_PATH + ".STRUCTURES_FEATURE_CUSTOMS_OFFICES", True)
 class TestUpdateCustomOfficesEsi(TestCaseWithClearCache):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.user = UserMainDefaultOwnerFactory()
-        cls.owner = OwnerFactory(user=cls.user, structures_last_update_at=None)
+        cls.owner = OwnerFactory(
+            user=cls.user, structures_last_update_at=None, characters=True
+        )
         cls.corporation_id = cls.owner.corporation.corporation_id
         EveEntityCorporationFactory(
             id=EveCorporationId.DED, name="DED"
@@ -92,7 +93,7 @@ class TestUpdateCustomOfficesEsi(TestCaseWithClearCache):
                 }
             ],
         )
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         CustomsOfficeFactory(owner=owner, id=1200000000010, name="delete-me")
 
         # when
@@ -189,7 +190,7 @@ class TestUpdateCustomOfficesEsi(TestCaseWithClearCache):
                 }
             ],
         )
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         # when
         owner.update_structures_esi()
 
@@ -215,7 +216,7 @@ class TestUpdateCustomOfficesEsi(TestCaseWithClearCache):
             response_json={"error": "internal error"},
         )
         customs_office_id = 1200000000003
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         CustomsOfficeFactory(owner=owner, id=customs_office_id, name="keep-me")
         # when
         owner.update_structures_esi()
@@ -275,7 +276,7 @@ class TestUpdateCustomOfficesEsi(TestCaseWithClearCache):
                 }
             ],
         )
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
 
         # when
         owner.update_structures_esi()
@@ -344,7 +345,7 @@ class TestUpdateCustomOfficesEsi(TestCaseWithClearCache):
                 }
             ],
         )
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         CustomsOfficeFactory(owner=owner, id=1200000000010, name="delete-me")
 
         # when

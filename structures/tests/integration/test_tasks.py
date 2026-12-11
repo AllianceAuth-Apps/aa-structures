@@ -1,4 +1,5 @@
 import datetime as dt
+from unittest.mock import patch
 
 import pook
 
@@ -46,6 +47,7 @@ NOTIFICATIONS_PATH = "structures.models.notifications"
 TASKS_PATH = "structures.tasks"
 
 
+@patch("structures.webhooks.core.sleep", lambda _: None)
 @override_settings(CELERY_ALWAYS_EAGER=True, CELERY_EAGER_PROPAGATES_EXCEPTIONS=True)
 class TestTasks(TestCaseWithClearCache):
     @classmethod
@@ -56,7 +58,7 @@ class TestTasks(TestCaseWithClearCache):
     @pook.on
     def test_should_fetch_new_structures_from_esi(self):
         # given
-        owner = OwnerFactory()
+        owner = OwnerFactory(characters=True)
         corporation_id = owner.corporation.corporation_id
         moon = EveMoonFactory(eve_planet__eve_solar_system__enabled_sections=1)
         planet: EvePlanet = moon.eve_planet
@@ -278,7 +280,7 @@ class TestTasks(TestCaseWithClearCache):
         webhook = WebhookFactory(
             notification_types=[NotificationType.TOWER_REINFORCED_EXTRA]
         )
-        owner = OwnerFactory(webhooks=[webhook])
+        owner = OwnerFactory(webhooks=[webhook], characters=True)
         corporation_id = owner.corporation.corporation_id
         eve_character = owner.characters.first().character_ownership.character
 
@@ -393,7 +395,7 @@ class TestTasks(TestCaseWithClearCache):
         webhook = WebhookFactory(
             notification_types=[NotificationType.WAR_CORPORATION_BECAME_ELIGIBLE]
         )
-        owner = OwnerFactory(webhooks=[webhook], is_alliance_main=True)
+        owner = OwnerFactory(webhooks=[webhook], is_alliance_main=True, characters=True)
         eve_character = owner.characters.first().character_ownership.character
         notif = RawNotificationFactory()
 
@@ -422,7 +424,9 @@ class TestTasks(TestCaseWithClearCache):
         webhook = WebhookFactory(
             notification_types=[NotificationType.SOV_ALL_ANCHORING_MSG]
         )
-        owner = OwnerFactory(webhooks=[webhook], is_alliance_main=False)
+        owner = OwnerFactory(
+            webhooks=[webhook], is_alliance_main=False, characters=True
+        )
         eve_character = owner.characters.first().character_ownership.character
         alliance = EveEntityAllianceFactory(
             id=owner.corporation.alliance_id,
@@ -471,7 +475,7 @@ class TestTasks(TestCaseWithClearCache):
         webhook = WebhookFactory(
             notification_types=[NotificationType.STRUCTURE_LOST_SHIELD]
         )
-        owner = OwnerFactory(webhooks=[webhook])
+        owner = OwnerFactory(webhooks=[webhook], characters=True)
         eve_character = owner.characters.first().character_ownership.character
         structure = StructureFactory(owner=owner)
 
@@ -524,7 +528,7 @@ class TestTasks(TestCaseWithClearCache):
         webhook = WebhookFactory(
             notification_types=[NotificationType.WAR_CORPORATION_BECAME_ELIGIBLE]
         )
-        owner = OwnerFactory(webhooks=[webhook], is_alliance_main=True)
+        owner = OwnerFactory(webhooks=[webhook], is_alliance_main=True, characters=True)
         eve_character = owner.characters.first().character_ownership.character
         NotificationFactory(
             owner=owner, notif_type=NotificationType.WAR_CORPORATION_NO_LONGER_ELIGIBLE

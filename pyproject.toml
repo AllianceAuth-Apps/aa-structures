@@ -39,7 +39,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["coverage", "factory_boy", "markdown", "pook>=2.2"]
+test = ["aa-structuretimers>=3", "coverage", "factory_boy", "markdown", "pook>=2.2"]
 
 [project.urls]
 Homepage = "https://github.com/AllianceAuth-Apps/aa-structures"

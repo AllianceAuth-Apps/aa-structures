@@ -39,7 +39,6 @@ class TestStructureFuelAlerts(NoSocketsTestCase):
         load_notification_entities(cls.owner)
         load_notification_objects(cls.owner)
         cls.webhook = cls.owner.webhooks.first()
-        print()
 
     def test_should_output_str(self, mock_send_message):
         # given
@@ -369,9 +368,12 @@ class TestStructureFuelAlerts(NoSocketsTestCase):
 @patch(MODULE_PATH + ".Webhook.send_message", spec=True)
 class TestJumpFuelAlerts(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         EveEntityCorporationFactory(id=1000137, name="DED")
+        webhook = WebhookFactory(
+            notification_types=[NotificationType.STRUCTURE_JUMP_FUEL_ALERT]
+        )
+        cls.owner = OwnerFactory(webhooks=[webhook])
 
     def test_should_output_str(self, mock_send_message):
         # given
@@ -387,11 +389,7 @@ class TestJumpFuelAlerts(NoSocketsTestCase):
     def test_should_send_fuel_notification_for_structure(self, mock_send_message):
         # given
         mock_send_message.return_value = 1
-        webhook = WebhookFactory(
-            notification_types=[NotificationType.STRUCTURE_JUMP_FUEL_ALERT]
-        )
-        owner = OwnerFactory(webhooks=[webhook])
-        structure = JumpGateFactory(owner=owner, jump_fuel_quantity=99)
+        structure = JumpGateFactory(owner=self.owner, jump_fuel_quantity=99)
         config = JumpFuelAlertConfigFactory(threshold=100)
         mock_send_message.reset_mock()
         # when
@@ -407,11 +405,7 @@ class TestJumpFuelAlerts(NoSocketsTestCase):
     ):
         # given
         mock_send_message.return_value = 1
-        webhook = WebhookFactory(
-            notification_types=[NotificationType.STRUCTURE_JUMP_FUEL_ALERT]
-        )
-        owner = OwnerFactory(webhooks=[webhook])
-        JumpGateFactory(owner=owner, fuel_expires_at=None, jump_fuel_quantity=99)
+        JumpGateFactory(owner=self.owner, fuel_expires_at=None, jump_fuel_quantity=99)
         config = JumpFuelAlertConfigFactory(threshold=100)
         mock_send_message.reset_mock()
         # when
@@ -422,11 +416,7 @@ class TestJumpFuelAlerts(NoSocketsTestCase):
     def test_should_handle_no_fuel_situation(self, mock_send_message):
         # given
         mock_send_message.side_effect = RuntimeError
-        webhook = WebhookFactory(
-            notification_types=[NotificationType.STRUCTURE_JUMP_FUEL_ALERT]
-        )
-        owner = OwnerFactory(webhooks=[webhook])
-        JumpGateFactory(owner=owner, jump_fuel_quantity=0)
+        JumpGateFactory(owner=self.owner, jump_fuel_quantity=0)
         config = JumpFuelAlertConfigFactory(threshold=100)
         mock_send_message.reset_mock()
         # when
@@ -439,11 +429,7 @@ class TestJumpFuelAlerts(NoSocketsTestCase):
     ):
         # given
         mock_send_message.side_effect = RuntimeError
-        webhook = WebhookFactory(
-            notification_types=[NotificationType.STRUCTURE_JUMP_FUEL_ALERT]
-        )
-        owner = OwnerFactory(webhooks=[webhook])
-        structure = JumpGateFactory(owner=owner, jump_fuel_quantity=99)
+        structure = JumpGateFactory(owner=self.owner, jump_fuel_quantity=99)
         config = JumpFuelAlertConfigFactory(threshold=100)
         alert = structure.jump_fuel_alerts.create(config=config)
         mock_send_message.reset_mock()
@@ -459,11 +445,7 @@ class TestJumpFuelAlerts(NoSocketsTestCase):
     ):
         # given
         mock_send_message.side_effect = RuntimeError
-        webhook = WebhookFactory(
-            notification_types=[NotificationType.STRUCTURE_JUMP_FUEL_ALERT]
-        )
-        owner = OwnerFactory(webhooks=[webhook])
-        structure = JumpGateFactory(owner=owner, jump_fuel_quantity=101)
+        structure = JumpGateFactory(owner=self.owner, jump_fuel_quantity=101)
         config = JumpFuelAlertConfigFactory(threshold=100)
         mock_send_message.reset_mock()
         # when
@@ -475,11 +457,7 @@ class TestJumpFuelAlerts(NoSocketsTestCase):
     def test_should_use_configured_ping_type_for_notifications(self, mock_send_message):
         # given
         mock_send_message.return_value = 1
-        webhook = WebhookFactory(
-            notification_types=[NotificationType.STRUCTURE_JUMP_FUEL_ALERT]
-        )
-        owner = OwnerFactory(webhooks=[webhook])
-        JumpGateFactory(owner=owner, jump_fuel_quantity=99)
+        JumpGateFactory(owner=self.owner, jump_fuel_quantity=99)
         config = JumpFuelAlertConfigFactory(
             threshold=100, channel_ping_type=Webhook.PingType.EVERYONE
         )
@@ -494,11 +472,7 @@ class TestJumpFuelAlerts(NoSocketsTestCase):
     def test_should_use_configured_level_for_notifications(self, mock_send_message):
         # given
         mock_send_message.return_value = 1
-        webhook = WebhookFactory(
-            notification_types=[NotificationType.STRUCTURE_JUMP_FUEL_ALERT]
-        )
-        owner = OwnerFactory(webhooks=[webhook])
-        JumpGateFactory(owner=owner, jump_fuel_quantity=99)
+        JumpGateFactory(owner=self.owner, jump_fuel_quantity=99)
         config = JumpFuelAlertConfigFactory(threshold=100, color=Webhook.Color.SUCCESS)
         mock_send_message.reset_mock()
         # when
@@ -508,6 +482,38 @@ class TestJumpFuelAlerts(NoSocketsTestCase):
         _, kwargs = mock_send_message.call_args
         embed = kwargs["embeds"][0]
         self.assertEqual(embed.color, Webhook.Color.SUCCESS)
+
+    def test_should_remove_alerts_when_config_changes(self, mock_send_message):
+        # given
+        mock_send_message.side_effect = RuntimeError
+        structure = JumpGateFactory(owner=self.owner, jump_fuel_quantity=99)
+        config = JumpFuelAlertConfigFactory(threshold=100)
+        structure.jump_fuel_alerts.create(config=config)
+        # when
+        config.threshold = 50
+        config.save()
+        # then
+        self.assertEqual(structure.jump_fuel_alerts.count(), 0)
+
+    def test_should_keep_alerts_when_config_updated_without_change(
+        self, mock_send_message
+    ):
+        # given
+        mock_send_message.side_effect = RuntimeError
+        structure = JumpGateFactory(owner=self.owner, jump_fuel_quantity=99)
+        config = JumpFuelAlertConfigFactory(threshold=100)
+        structure.jump_fuel_alerts.create(config=config)
+        # when
+        config.save()
+        # then
+        self.assertEqual(structure.jump_fuel_alerts.count(), 1)
+
+
+@patch(MODULE_PATH + ".Webhook.send_message", spec=True)
+class TestJumpFuelAlertsWebhooks(NoSocketsTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        EveEntityCorporationFactory(id=1000137, name="DED")
 
     @patch(MODULE_PATH + ".Notification.send_to_webhook")
     def test_should_send_fuel_notification_to_configured_webhook_only(
@@ -532,39 +538,6 @@ class TestJumpFuelAlerts(NoSocketsTestCase):
         self.assertEqual(mock_send_to_webhook.call_count, 1)
         args, _ = mock_send_to_webhook.call_args
         self.assertEqual(args[0], webhook)
-
-    def test_should_remove_alerts_when_config_changes(self, mock_send_message):
-        # given
-        mock_send_message.side_effect = RuntimeError
-        webhook = WebhookFactory(
-            notification_types=[NotificationType.STRUCTURE_JUMP_FUEL_ALERT]
-        )
-        owner = OwnerFactory(webhooks=[webhook])
-        structure = JumpGateFactory(owner=owner, jump_fuel_quantity=99)
-        config = JumpFuelAlertConfigFactory(threshold=100)
-        structure.jump_fuel_alerts.create(config=config)
-        # when
-        config.threshold = 50
-        config.save()
-        # then
-        self.assertEqual(structure.jump_fuel_alerts.count(), 0)
-
-    def test_should_keep_alerts_when_config_updated_without_change(
-        self, mock_send_message
-    ):
-        # given
-        mock_send_message.side_effect = RuntimeError
-        webhook = WebhookFactory(
-            notification_types=[NotificationType.STRUCTURE_JUMP_FUEL_ALERT]
-        )
-        owner = OwnerFactory(webhooks=[webhook])
-        structure = JumpGateFactory(owner=owner, jump_fuel_quantity=99)
-        config = JumpFuelAlertConfigFactory(threshold=100)
-        structure.jump_fuel_alerts.create(config=config)
-        # when
-        config.save()
-        # then
-        self.assertEqual(structure.jump_fuel_alerts.count(), 1)
 
     def test_should_return_correct_webhooks(self, mock_send_message):
         # given

@@ -1,4 +1,4 @@
-"""functions for loading test data and for building mocks"""
+"""Functions for loading test data and for building mocks."""
 
 import datetime as dt
 import json
@@ -32,13 +32,8 @@ from structures.tests.testdata.factories import (
 )
 
 _current_folder = Path(__file__).parent
-_FILENAME_EVEUNIVERSE_TESTDATA = "eveuniverse.json"
 
 logger = logging.getLogger(__name__)
-
-
-def test_data_filename():
-    return f"{_current_folder}/{_FILENAME_EVEUNIVERSE_TESTDATA}"
 
 
 ##############################
@@ -69,6 +64,7 @@ notifications = _load_notifications()
 def load_notification_by_type(
     owner: Owner, notif_type: NotificationType
 ) -> Notification:
+    """Create a notification for an owner from the fixture of the given type."""
     for notification in notifications:
         if notification["type"] == notif_type.value:
             return NotificationFactory(
@@ -80,6 +76,7 @@ def load_notification_by_type(
 
 
 def load_notification_entities(owner: Owner):
+    """Create the entities that the notification fixtures refer to by ID."""
     EveSolarSystemLowSecFactory(id=30002537, name="Amamake")
     EveSolarSystemNullSecFactory(id=30000474, name="1-PGSG")
     EvePlanetFactory(id=40161469, eve_type__id=2016, eve_solar_system__id=30000474)
@@ -179,53 +176,6 @@ def _generate_notif_obj_for_owner(
         "is_sent": False,
     }
     return Notification(**params)
-
-
-# def generate_eve_entities_from_auth_entities():
-#     """Generate EveEntity objects from existing Auth EveOnline objects."""
-
-#     def add_eve_entity(id, name, category):
-#         if id not in existing_ids:
-#             objs.append(EveEntity(id=id, category=category, name=name))
-#             existing_ids.add(id)
-
-#     existing_ids = set(EveEntity.objects.values_list("id", flat=True))
-#     objs = []
-#     for character in EveCharacter.objects.exclude(character_id__in=existing_ids):
-#         add_eve_entity(
-#             id=character.character_id,
-#             name=character.character_name,
-#             category=EveEntity.CATEGORY_CHARACTER,
-#         )
-#         add_eve_entity(
-#             id=character.corporation_id,
-#             name=character.corporation_name,
-#             category=EveEntity.CATEGORY_CORPORATION,
-#         )
-#         if character.alliance_id:
-#             add_eve_entity(
-#                 id=character.alliance_id,
-#                 name=character.alliance_name,
-#                 category=EveEntity.CATEGORY_ALLIANCE,
-#             )
-
-#     for corporation in EveCorporationInfo.objects.exclude(
-#         corporation_id__in=existing_ids
-#     ):
-#         add_eve_entity(
-#             id=corporation.corporation_id,
-#             name=corporation.corporation_name,
-#             category=EveEntity.CATEGORY_CORPORATION,
-#         )
-
-#     for alliance in EveAllianceInfo.objects.exclude(alliance_id__in=existing_ids):
-#         add_eve_entity(
-#             id=alliance.alliance_id,
-#             name=alliance.alliance_name,
-#             category=EveEntity.CATEGORY_ALLIANCE,
-#         )
-
-#     EveEntity.objects.bulk_create(objs)
 
 
 def clone_notification(obj: Notification) -> Notification:

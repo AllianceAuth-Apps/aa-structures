@@ -56,7 +56,7 @@ class TestNotificationBaseAddOrRemoveTimers(NoSocketsTestCase):
 class TestOwnerManager(NoSocketsTestCase):
     def test_should_annotate_characters_count(self):
         # given
-        owner = OwnerFactory()  # 1st character automatically created
+        owner = OwnerFactory(characters=True)  # 1st character
         OwnerCharacterFactory(owner=owner, is_enabled=False)  # 2nd character added
         # when
         result = Owner.objects.annotate_characters_count()

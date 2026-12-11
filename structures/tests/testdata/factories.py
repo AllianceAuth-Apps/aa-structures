@@ -385,21 +385,32 @@ class OwnerFactory(factory.django.DjangoModelFactory, metaclass=BaseMetaFactory[
         return EveCorporationInfoFactory()
 
     @factory.post_generation
-    def characters(obj, create: bool, extracted: list[EveCharacter] | None, **kwargs):
-        # Set characters=False to skip creating characters.
-        if not create or extracted is False:
+    def characters(
+        obj, create: bool, extracted: list[EveCharacter] | bool | None, **kwargs
+    ):
+        """Create no owner character by default, because it is expensive.
+
+        Set to True for a random character, or pass a list of characters.
+        Passing only characters__* arguments also creates a random character.
+        """
+        if not create:
             return
 
-        if extracted:
-            for eve_character in extracted:
-                character_ownership = eve_character.character_ownership
-                OwnerCharacterFactory(
-                    owner=obj, character_ownership=character_ownership, **kwargs
-                )
+        if extracted is None and kwargs:
+            extracted = True
+
+        if not extracted:
             return
 
-        # generate new random owner character from this corporation
-        OwnerCharacterFactory(owner=obj, **kwargs)
+        if extracted is True:
+            OwnerCharacterFactory(owner=obj, **kwargs)
+            return
+
+        for eve_character in extracted:
+            character_ownership = eve_character.character_ownership
+            OwnerCharacterFactory(
+                owner=obj, character_ownership=character_ownership, **kwargs
+            )
 
     @factory.post_generation
     def webhooks(self, create, extracted, **kwargs):

@@ -45,7 +45,7 @@ if "structuretimers" in app_labels():
 
         def test_should_create_timer_for_reinforced_structure(self):
             # given
-            owner = OwnerFactory()
+            owner = OwnerFactory(characters=True)
             structure = StructureFactory(owner=owner)
             notif = NotificationStructureLostShieldFactory(
                 owner=owner, structure=structure

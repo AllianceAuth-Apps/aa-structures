@@ -14,8 +14,7 @@ from structures.tests.testdata.factories import (
 
 class TestStarbases(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.type_citadel = CitadelTypeFactory()
         cls.type_poco = CustomsOfficeTypeFactory()
         cls.type_starbase = StarbaseTypeFactory()
@@ -77,10 +76,6 @@ class TestStarbases(NoSocketsTestCase):
 
 
 class TestStarbasesFuelDuration(NoSocketsTestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-
     def test_can_calculate_for_large_tower(self):
         # given
         large_tower_type = StarbaseTypeFactory(name="Caldari Control Tower")

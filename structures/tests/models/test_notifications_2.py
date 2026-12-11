@@ -570,8 +570,7 @@ class TestJumpFuelAlertsWebhooks(NoSocketsTestCase):
 
 class TestNotificationRelatedStructures(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
 
     def test_related_structures_for_structure_notifications(self):

@@ -114,6 +114,9 @@ class TestIndexTagFilter(TestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.factory = RequestFactory()
+
+    @classmethod
+    def setUpTestData(cls):
         StructureTagFactory(name="tag_a", is_default=True)
         cls.user = UserMainDefaultFactory()
 
@@ -145,6 +148,9 @@ class TestStructureListDataFilterVariant(TestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.factory = RequestFactory()
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = UserMainDefaultFactory()
         owner = OwnerFactory(user=cls.user)
         cls.structure = StructureFactory(owner=owner)
@@ -319,6 +325,9 @@ class TestStructureListTagFilters(TestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.factory = RequestFactory()
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = UserMainDefaultFactory()
         cls.owner = OwnerFactory(user=cls.user)
         tag_b = StructureTagFactory(name="tag_b")
@@ -443,6 +452,9 @@ class TestStructurePowerModes(TestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.factory = RequestFactory()
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = UserMainDefaultOwnerFactory()
         cls.owner = OwnerFactory(user=cls.user)
 
@@ -549,6 +561,9 @@ class TestAddStructureOwner(TestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.factory = RequestFactory()
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = UserMainDefaultOwnerFactory()
         cls.character: EveCharacter = cls.user.profile.main_character
         cls.character_ownership = cls.character.character_ownership
@@ -737,6 +752,9 @@ class TestStructureFittingModal(TestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.factory = RequestFactory()
+
+    @classmethod
+    def setUpTestData(cls):
         cls.character = EveCharacterFactory()
         owner = OwnerFactory(corporation=cls.character.corporation)
         cls.structure = StructureFactory(owner=owner)
@@ -818,6 +836,9 @@ class TestDetailsModal(TestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.factory = RequestFactory()
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = UserMainDefaultFactory()
         cls.owner = OwnerFactory(user=cls.user)
 

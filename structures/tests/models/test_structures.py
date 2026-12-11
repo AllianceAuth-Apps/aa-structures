@@ -48,8 +48,7 @@ EVE_ID_NITROGEN_FUEL_BLOCK = 4051
 
 class TestPocoDetails(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
         cls.structure = CustomsOfficeFactory(owner=cls.owner, poco_details=False)
 
@@ -206,8 +205,7 @@ class TestPocoDetails(NoSocketsTestCase):
 
 class TestStructure(NoSocketsTestCase):  # noqa: PLR0904
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
 
     def test_str_upwell(self):
@@ -466,8 +464,7 @@ class TestStructure_ExtractNameFromEsiResponse(NoSocketsTestCase):
 
 class TestStructureIsX(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
         cls.jump_gate: Structure = JumpGateFactory.build(owner=cls.owner)
         cls.poco: Structure = CustomsOfficeFactory.build(owner=cls.owner)
@@ -513,8 +510,7 @@ class TestStructureIsX(NoSocketsTestCase):
 
 class TestStructureFuel(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
 
     def test_should_return_jump_fuel_quantity(self):
@@ -707,8 +703,7 @@ class TestStructureFuel(NoSocketsTestCase):
 @patch(STRUCTURES_PATH + ".Structure.FUEL_DATES_EQUAL_THRESHOLD_STARBASE", 7200)
 class TestStructureFuelLevels(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory(
             webhooks__notification_types=[NotificationType.STRUCTURE_REFUELED_EXTRA]
         )
@@ -869,8 +864,7 @@ class TestStructureFuelLevels(NoSocketsTestCase):
 
 class TestStructurePowerMode(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
 
     def test_returns_none_for_non_upwell_structures(self):
@@ -953,8 +947,7 @@ class TestStructurePowerMode(NoSocketsTestCase):
 
 class TestStructureTags(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
         cls.sov_solar_system = EveSolarSystemFactory(security_status=-1)
         EveSovereigntyMapFactory(
@@ -1066,8 +1059,7 @@ class TestStructureTag(NoSocketsTestCase):
 
 class TestStructureSave(NoSocketsTestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
         cls.sov_solar_system = EveSolarSystemFactory(security_status=-1)
         EveSovereigntyMapFactory(
@@ -1136,10 +1128,6 @@ class TestStructureNoSetup(NoSocketsTestCase):
 
 
 class TestStructureService(NoSocketsTestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-
     def test_str(self):
         structure = StructureFactory(
             eve_solar_system__name="Amamake", name="Test Structure Alpha"

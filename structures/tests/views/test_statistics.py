@@ -22,6 +22,9 @@ class TestStatistics(TestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.factory = RequestFactory()
+
+    @classmethod
+    def setUpTestData(cls):
         alliance = EveAllianceInfoFactory(
             alliance_name="Wayne Enterprises", alliance_ticker="WYE"
         )

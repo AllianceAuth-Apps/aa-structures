@@ -28,6 +28,9 @@ class TestStructureListSerializer(NoSocketsTestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.factory = RequestFactory()
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = UserMainDefaultFactory()
         cls.owner = OwnerFactory(user=cls.user)
         alliance = EveAllianceInfoFactory(
@@ -140,6 +143,9 @@ class TestPocoListSerializer(NoSocketsTestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.factory = RequestFactory()
+
+    @classmethod
+    def setUpTestData(cls):
         alliance = EveAllianceInfoFactory(
             alliance_name="Wayne Enterprises", alliance_ticker="WYE"
         )

@@ -16,6 +16,9 @@ class TestPublicView(NoSocketsTestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.factory = RequestFactory()
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = UserMainBasicFactory()
 
     def test_should_fall_back_to_main_character_when_character_id_is_not_numeric(self):
@@ -33,6 +36,9 @@ class TestPocoListDataView(NoSocketsTestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.factory = RequestFactory()
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = UserMainBasicFactory()
         cls.main = cls.user.profile.main_character
         owner = OwnerFactory(are_pocos_public=True)

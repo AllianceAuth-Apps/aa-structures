@@ -22,10 +22,6 @@ MANAGERS_PATH = "structures.managers"
     spec=True,
 )
 class TestNotificationBaseAddOrRemoveTimers(NoSocketsTestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-
     def test_should_create_new_timers_from_notifications(
         self, mock_add_or_remove_timer_from_notification
     ):

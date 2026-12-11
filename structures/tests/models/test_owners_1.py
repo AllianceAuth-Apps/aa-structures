@@ -262,8 +262,7 @@ class TestOwner(TestCase):
 
 class TestOwnerHasSov(TestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
         cls.sov_solar_system = EveSolarSystemFactory(security_status=-1)
         EveSovereigntyMapFactory(
@@ -697,8 +696,7 @@ class TestOwnerFetchToken(TestCase):
 
 class TestOwnerCharacters(TestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory(characters=True)
 
     def test_should_add_new_character(self):
@@ -775,8 +773,7 @@ class TestOwnerCharacters(TestCase):
 @patch(MODULE_PATH + ".notify_admins", spec=True)
 class TestOwnerDeleteCharacter(TestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
 
     def test_should_delete_character_and_notify(self, mock_notify_admins, mock_notify):
@@ -804,8 +801,7 @@ class TestOwnerDeleteCharacter(TestCase):
 @patch(MODULE_PATH + ".notify_admins", spec=True)
 class TestOwnerDisableCharacters(TestCase):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.owner = OwnerFactory()
 
     def test_should_disable_character_and_notify(self, mock_notify_admins, mock_notify):

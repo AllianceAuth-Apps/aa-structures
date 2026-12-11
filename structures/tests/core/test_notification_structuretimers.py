@@ -39,10 +39,6 @@ if "structuretimers" in app_labels():
     @patch("structuretimers.models.STRUCTURETIMERS_NOTIFICATIONS_ENABLED", False)
     @patch(MODULE_PATH + ".STRUCTURES_MOON_EXTRACTION_TIMERS_ENABLED", True)
     class TestTimersForStructureTimers(NoSocketsTestCase):
-        @classmethod
-        def setUpClass(cls):
-            super().setUpClass()
-
         def test_should_create_timer_for_reinforced_structure(self):
             # given
             owner = OwnerFactory(characters=True)

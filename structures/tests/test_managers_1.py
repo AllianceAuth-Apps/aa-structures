@@ -191,7 +191,7 @@ class TestStructureManagerEsi(TestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.owner = OwnerFactory()
+        cls.owner = OwnerFactory(characters=True)
         cls.token = cls.owner.fetch_token()
 
     @pook.on

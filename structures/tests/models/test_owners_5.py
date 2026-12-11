@@ -47,21 +47,20 @@ NOTIFICATIONS_PATH = "structures.models.notifications"
 
 class TestFetchNotificationsEsi(TestCaseWithClearCache):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-
+    def setUpTestData(cls):
         cls.sender_corporation = EveEntityCorporationFactory()
         cls.character = EveCharacterFactory()
         cls.user = UserMainDefaultOwnerFactory(main_character__character=cls.character)
+        cls.owner = OwnerFactory(
+            user=cls.user,
+            notifications_last_update_at=None,
+            characters=[cls.character],
+        )
 
     @pook.on
     def test_should_create_notifications_from_scratch(self):
         # given
-        owner = OwnerFactory(
-            user=self.user,
-            notifications_last_update_at=None,
-            characters=[self.character],
-        )
+        owner = self.owner
         notification_id = 1000000916
         recruit = EveCharacterFactory()
         timestamp = now()
@@ -108,11 +107,7 @@ class TestFetchNotificationsEsi(TestCaseWithClearCache):
     @pook.on
     def test_should_handle_other_sender_correctly(self):
         # given
-        owner = OwnerFactory(
-            user=self.user,
-            notifications_last_update_at=None,
-            characters=[self.character],
-        )
+        owner = self.owner
         notification_id = 1000000916
         pook.get(
             f"https://esi.evetech.net/characters/{self.character.character_id}/notifications",
@@ -140,11 +135,7 @@ class TestFetchNotificationsEsi(TestCaseWithClearCache):
     @pook.on
     def test_should_inform_user_about_successful_update(self, mock_notify):
         # given
-        owner = OwnerFactory(
-            user=self.user,
-            notifications_last_update_at=None,
-            characters=[self.character],
-        )
+        owner = self.owner
         notification_id = 1000000916
         pook.get(
             f"https://esi.evetech.net/characters/{self.character.character_id}/notifications",
@@ -172,11 +163,7 @@ class TestFetchNotificationsEsi(TestCaseWithClearCache):
     @pook.on
     def test_should_set_moon_for_structure_when_missing(self):
         # given
-        owner = OwnerFactory(
-            user=self.user,
-            notifications_last_update_at=None,
-            characters=[self.character],
-        )
+        owner = self.owner
         notification_id = 1000000404
         ore_1 = MoonOreTypeFactory()
         ore_2 = MoonOreTypeFactory()
@@ -232,11 +219,7 @@ class TestFetchNotificationsEsi(TestCaseWithClearCache):
 
     @pook.on
     def test_should_bubble_up_http_error_during_sync(self):
-        owner = OwnerFactory(
-            user=self.user,
-            notifications_last_update_at=None,
-            characters=[self.character],
-        )
+        owner = self.owner
         pook.get(
             f"https://esi.evetech.net/characters/{self.character.character_id}/notifications",
             reply=502,
@@ -411,7 +394,9 @@ class TestOwnerUpdateAssetEsi(TestCaseWithClearCache):
         super().setUpClass()
         cls.character = EveCharacterFactory()
         cls.user = UserMainDefaultOwnerFactory(main_character__character=cls.character)
-        cls.owner = OwnerFactory(user=cls.user, assets_last_update_at=None)
+        cls.owner = OwnerFactory(
+            user=cls.user, assets_last_update_at=None, characters=True
+        )
 
     @pook.on
     def test_should_fetch_new_assets(self):
@@ -809,7 +794,9 @@ class TestOwnerUpdateSkyhooks(TestCaseWithClearCache):
         super().setUpClass()
         cls.character = EveCharacterFactory()
         cls.user = UserMainDefaultOwnerFactory(main_character__character=cls.character)
-        cls.owner = OwnerFactory(user=cls.user, assets_last_update_at=None)
+        cls.owner = OwnerFactory(
+            user=cls.user, assets_last_update_at=None, characters=True
+        )
         cls.planet = EvePlanetFactory()
 
     @pook.on
@@ -984,79 +971,62 @@ class TestOwnerUpdateSkyhooks(TestCaseWithClearCache):
 
 
 class TestOwnerToken(NoSocketsTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.character = EveCharacterFactory()
+        cls.user = UserMainDefaultOwnerFactory(main_character__character=cls.character)
+        cls.owner = OwnerFactory(user=cls.user, characters=[cls.character])
+
     def test_should_return_valid_token(self):
-        # given
-        character = EveCharacterFactory()
-        user = UserMainDefaultOwnerFactory(main_character__character=character)
-        owner = OwnerFactory(user=user, characters=[character])
         # when
-        token = owner.characters.first().valid_token()
+        token = self.owner.characters.first().valid_token()
         # then
         self.assertIsInstance(token, Token)
-        self.assertEqual(token.user, user)
-        self.assertEqual(token.character_id, character.character_id)
+        self.assertEqual(token.user, self.user)
+        self.assertEqual(token.character_id, self.character.character_id)
 
     def test_should_return_none_if_no_valid_token_found(self):
         # given
-        character = EveCharacterFactory()
-        user = UserMainDefaultOwnerFactory(main_character__character=character)
-        owner = OwnerFactory(user=user, characters=[character])
-        user.token_set.first().scopes.clear()
+        self.user.token_set.first().scopes.clear()
         # when
-        token = owner.characters.first().valid_token()
+        token = self.owner.characters.first().valid_token()
         # then
         self.assertIsNone(token)
 
     def test_has_token_should_return_true_when_valid_token_exists(self):
-        # given
-        character = EveCharacterFactory()
-        user = UserMainDefaultOwnerFactory(main_character__character=character)
-        owner = OwnerFactory(user=user, characters=[character])
         # when/then
-        self.assertTrue(owner.characters.first().has_token())
+        self.assertTrue(self.owner.characters.first().has_token())
 
     def test_has_token_should_return_true_when_token_exists_but_expired(self):
         # given
-        character = EveCharacterFactory()
-        user = UserMainDefaultOwnerFactory(main_character__character=character)
-        owner = OwnerFactory(user=user, characters=[character])
-        user.token_set.update(created=now() - dt.timedelta(days=1))
+        self.user.token_set.update(created=now() - dt.timedelta(days=1))
         # when/then
-        self.assertTrue(owner.characters.first().has_token())
+        self.assertTrue(self.owner.characters.first().has_token())
 
     def test_has_token_should_return_false_when_token_deleted(self):
         # given
-        character = EveCharacterFactory()
-        user = UserMainDefaultOwnerFactory(main_character__character=character)
-        owner = OwnerFactory(user=user, characters=[character])
-        token = user.token_set.get()
-        other_token = user.token_set.get()
+        token = self.user.token_set.get()
+        other_token = self.user.token_set.get()
         other_token.pk = None
         other_token.save()  # keeps character ownership alive, but has no scopes
         token.delete()
         # when/then
-        self.assertFalse(owner.characters.first().has_token())
+        self.assertFalse(self.owner.characters.first().has_token())
 
     def test_has_token_should_return_false_when_token_lacks_scopes(self):
         # given
-        character = EveCharacterFactory()
-        user = UserMainDefaultOwnerFactory(main_character__character=character)
-        owner = OwnerFactory(user=user, characters=[character])
-        user.token_set.first().scopes.clear()
+        self.user.token_set.first().scopes.clear()
         # when/then
-        self.assertFalse(owner.characters.first().has_token())
+        self.assertFalse(self.owner.characters.first().has_token())
 
     def test_has_token_should_return_false_when_only_other_character_has_token(
         self,
     ):
         # given
-        character = EveCharacterFactory()
-        user = UserMainDefaultOwnerFactory(main_character__character=character)
-        owner = OwnerFactory(user=user, characters=[character])
         other_character = EveCharacterFactory()
-        user.token_set.update(character_id=other_character.character_id)
+        self.user.token_set.update(character_id=other_character.character_id)
         # when/then
-        self.assertFalse(owner.characters.first().has_token())
+        self.assertFalse(self.owner.characters.first().has_token())
 
 
 @patch(OWNERS_PATH + ".STRUCTURES_ADMIN_NOTIFICATIONS_ENABLED", True)

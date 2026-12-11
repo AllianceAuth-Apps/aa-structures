@@ -30,16 +30,17 @@ MODULE_PATH = "structures.models.owners"
 @patch(MODULE_PATH + ".STRUCTURES_FEATURE_CUSTOMS_OFFICES", False)
 class TestUpdateStructuresEsi(TestCaseWithClearCache):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.user = UserMainDefaultOwnerFactory()
-        cls.owner = OwnerFactory(user=cls.user, structures_last_update_at=None)
+        cls.owner = OwnerFactory(
+            user=cls.user, structures_last_update_at=None, characters=True
+        )
         cls.corporation_id = cls.owner.corporation.corporation_id
 
     @pook.on
     def test_can_create_new_structures_and_delete_old(self):
         # given
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         StructureFactory(owner=owner, id=1000000000004, name="delete-me")
 
         structure_id = 1000000000001
@@ -133,7 +134,7 @@ class TestUpdateStructuresEsi(TestCaseWithClearCache):
     @pook.on
     def test_can_update_existing_structure(self):
         # given
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         structure = StructureFactory(
             owner=owner,
             state=Structure.State.ANCHOR_VULNERABLE,
@@ -218,7 +219,7 @@ class TestUpdateStructuresEsi(TestCaseWithClearCache):
     @pook.on
     def test_can_handle_owner_without_structures(self):
         # given
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         pook.get(
             f"https://esi.evetech.net/corporations/{self.corporation_id}/structures",
             reply=200,
@@ -236,7 +237,7 @@ class TestUpdateStructuresEsi(TestCaseWithClearCache):
     @pook.on
     def test_should_not_break_when_structures_endpoint_returns_error(self):
         # given
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         pook.get(
             f"https://esi.evetech.net/corporations/{self.corporation_id}/structures",
             reply=500,
@@ -254,7 +255,7 @@ class TestUpdateStructuresEsi(TestCaseWithClearCache):
     @pook.on
     def test_should_not_delete_existing_upwell_structures_when_update_failed(self):
         # given
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         structure = StructureFactory(owner=owner)
         pook.get(
             f"https://esi.evetech.net/corporations/{self.corporation_id}/structures",
@@ -272,7 +273,7 @@ class TestUpdateStructuresEsi(TestCaseWithClearCache):
     @pook.on
     def test_should_not_break_when_universe_endpoint_returns_error(self):
         # given
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         structure_id = 1000000000001
         solar_system = EveSolarSystemFactory()
         structure_type = CitadelTypeFactory()
@@ -309,7 +310,7 @@ class TestUpdateStructuresEsi(TestCaseWithClearCache):
     @pook.on
     def test_update_will_not_break_on_403_error_from_structure_info(self):
         # given
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         structure_id = 1000000000001
         solar_system = EveSolarSystemFactory()
         structure_type = CitadelTypeFactory()
@@ -346,7 +347,7 @@ class TestUpdateStructuresEsi(TestCaseWithClearCache):
     @pook.on
     def test_should_keep_last_known_name_when_universe_endpoint_fails(self):
         # given
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         structure_id = 1000000000001
         solar_system = EveSolarSystemFactory()
         structure_type = CitadelTypeFactory()
@@ -390,7 +391,7 @@ class TestUpdateStructuresEsi(TestCaseWithClearCache):
     @pook.on
     def test_tags_are_not_modified_by_update(self):
         # given
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         structure = StructureFactory(owner=owner)
 
         tag_a = StructureTagFactory(name="tag_a")
@@ -442,10 +443,11 @@ class TestUpdateStructuresEsi(TestCaseWithClearCache):
 @patch(MODULE_PATH + ".STRUCTURES_FEATURE_CUSTOMS_OFFICES", False)
 class TestUpdateStructuresEsi_FuelAlerts(TestCaseWithClearCache):
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
         cls.user = UserMainDefaultOwnerFactory()
-        cls.owner = OwnerFactory(user=cls.user, structures_last_update_at=None)
+        cls.owner = OwnerFactory(
+            user=cls.user, structures_last_update_at=None, characters=True
+        )
         cls.corporation_id = cls.owner.corporation.corporation_id
         EveEntityCorporationFactory(
             id=EveCorporationId.DED, name="DED"
@@ -464,7 +466,7 @@ class TestUpdateStructuresEsi_FuelAlerts(TestCaseWithClearCache):
         webhook = WebhookFactory(
             notification_types=[NotificationType.STRUCTURE_REFUELED_EXTRA],
         )
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         owner.webhooks.add(webhook)
 
         fuel_expires_at_1 = now() + dt.timedelta(hours=3)
@@ -529,7 +531,7 @@ class TestUpdateStructuresEsi_FuelAlerts(TestCaseWithClearCache):
         webhook = WebhookFactory(
             notification_types=[NotificationType.STRUCTURE_REFUELED_EXTRA],
         )
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         owner.webhooks.add(webhook)
         structure = StructureFactory(
             owner=owner, id=structure_id, fuel_expires_at=fuel_expires_at_1
@@ -576,7 +578,7 @@ class TestUpdateStructuresEsi_FuelAlerts(TestCaseWithClearCache):
     @pook.on
     def test_can_update_metenox(self):
         # given
-        owner = OwnerFactory(user=self.user, structures_last_update_at=None)
+        owner = self.owner
         structure_id = 1000000000111
         structure_name = "Test Moon Drill"
         solar_system = EveSolarSystemFactory(name="Amamake")

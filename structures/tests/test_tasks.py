@@ -57,9 +57,12 @@ class TestUpdateStructuresEsi(TestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        reset_celery_once_locks("structures")
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = UserMainDefaultOwnerFactory()
         cls.owner = OwnerFactory(user=cls.user, is_alliance_main=True)
-        reset_celery_once_locks("structures")
 
     def test_call_structure_update_with_owner_only(self, mock_update_structures_esi):
         """TODO: Investigate how to call the top level method that contains the chains()"""
@@ -94,9 +97,12 @@ class TestUpdateStructuresForOwner(TestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        reset_celery_once_locks("structures")
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = UserMainDefaultOwnerFactory()
         cls.owner = OwnerFactory(user=cls.user, is_alliance_main=True)
-        reset_celery_once_locks("structures")
 
     def test_can_update_structures_for_all_owners(
         self, mock_update_structures_for_owner
@@ -140,9 +146,12 @@ class TestUpdateOwnerAsset(TestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        reset_celery_once_locks("structures")
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = UserMainDefaultOwnerFactory()
         cls.owner = OwnerFactory(user=cls.user, is_alliance_main=True)
-        reset_celery_once_locks("structures")
 
     @patch(MODULE_PATH + ".Owner.update_asset_esi")
     def test_call_structure_asset_update_with_owner_and_user(

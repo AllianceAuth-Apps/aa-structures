@@ -241,6 +241,9 @@ class TestNotificationAdmin(TestCase):
         super().setUpClass()
         cls.factory = RequestFactory()
         cls.modeladmin = NotificationAdmin(model=Notification, admin_site=AdminSite())
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = SuperuserFactory()
         cls.owner = OwnerFactory()
 
@@ -385,6 +388,9 @@ class TestNotificationAdminWebhooks(TestCase):
         super().setUpClass()
         cls.factory = RequestFactory()
         cls.modeladmin = NotificationAdmin(model=Notification, admin_site=AdminSite())
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = SuperuserFactory()
 
     def test_should_return_name_of_owner_webhook(self):
@@ -430,6 +436,9 @@ class TestOwnerAdmin(TestCase):
         super().setUpClass()
         cls.factory = RequestFactory()
         cls.modeladmin = OwnerAdmin(model=Owner, admin_site=AdminSite())
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = SuperuserFactory()
         cls.alliance = EveAllianceInfoFactory(
             alliance_id=3001, alliance_name="Wayne Enterprises"
@@ -546,6 +555,9 @@ class TestStructureAdmin(TestCase):
         super().setUpClass()
         cls.factory = RequestFactory()
         cls.modeladmin = StructureAdmin(model=Structure, admin_site=AdminSite())
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = SuperuserFactory()
         cls.alliance = EveAllianceInfoFactory(
             alliance_id=3001, alliance_name="Wayne Enterprises"
@@ -725,6 +737,9 @@ class TestWebhookAdmin(TestCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.modeladmin = WebhookAdmin(model=Webhook, admin_site=AdminSite())
+
+    @classmethod
+    def setUpTestData(cls):
         cls.user = SuperuserFactory()
 
     @patch(MODULE_PATH + ".WebhookAdmin.message_user", spec=True)

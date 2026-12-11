@@ -282,8 +282,11 @@ class TestNotificationEmbedsGenerate(NoSocketsTestCase):
 class TestNotificationEmbedsClasses(NoSocketsTestCase):
     @classmethod
     def setUpClass(cls):
-        super().setUpClass()
         cache.clear()
+        super().setUpClass()
+
+    @classmethod
+    def setUpTestData(cls):
         user = UserMainDefaultOwnerFactory()
         solar_system = EveSolarSystemLowSecFactory(id=30002537, name="Amamake")
         cls.owner = OwnerFactory(user=user)

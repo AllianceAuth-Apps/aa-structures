@@ -32,7 +32,7 @@ INSTALLED_APPS += [
     "structures",
     "allianceauth.timerboard",
     "allianceauth.services.modules.discord",
-    # "structuretimers",
+    "structuretimers",
 ]
 
 APPS_WITH_PUBLIC_VIEWS = ["structures"]

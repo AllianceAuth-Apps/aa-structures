@@ -22,10 +22,6 @@ TIMERS_MODULE_PATH = "structures.core.notification_timers"
 
 
 class TestGeneratedNotification(NoSocketsTestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-
     def test_should_have_str(self):
         # given
         notif = GeneratedNotificationFactory()

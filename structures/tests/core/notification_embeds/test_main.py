@@ -343,10 +343,6 @@ class TestNotificationEmbedsClasses(NoSocketsTestCase):
 
 
 class TestGeneratedNotification(NoSocketsTestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-
     def test_should_create_tower_reinforced_embed(self):
         # given
         notif = GeneratedNotificationFactory()

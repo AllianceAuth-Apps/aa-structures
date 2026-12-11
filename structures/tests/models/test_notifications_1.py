@@ -250,10 +250,6 @@ class TestNotificationCreateFromStructure(NoSocketsTestCase):
 
 
 class TestNotificationRelevantWebhooks(NoSocketsTestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-
     def test_should_return_owner_webhooks_for_non_structure_notif(self):
         # given
         webhook = WebhookFactory(
@@ -452,10 +448,6 @@ class TestNotificationRelevantWebhooks(NoSocketsTestCase):
 
 
 class TestNotificationSendToConfiguredWebhooks(NoSocketsTestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-
     @patch(MODULE_PATH + ".Notification.send_to_webhook")
     def test_should_send_to_webhook(self, mock_send_to_webhook):
         # given

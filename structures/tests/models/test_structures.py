@@ -1128,10 +1128,6 @@ class TestStructureNoSetup(NoSocketsTestCase):
 
 
 class TestStructureService(NoSocketsTestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-
     def test_str(self):
         structure = StructureFactory(
             eve_solar_system__name="Amamake", name="Test Structure Alpha"

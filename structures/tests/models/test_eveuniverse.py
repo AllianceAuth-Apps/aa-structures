@@ -24,10 +24,6 @@ class TestEveSovereigntyMap(NoSocketsTestCase):
 
 
 class TestEveSpaceType(NoSocketsTestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-
     def test_space_type_highsec(self):
         obj = EveSolarSystemHighSecFactory()
         expected = EveSpaceType.HIGHSEC

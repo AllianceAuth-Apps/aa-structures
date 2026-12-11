@@ -76,10 +76,6 @@ class TestStarbases(NoSocketsTestCase):
 
 
 class TestStarbasesFuelDuration(NoSocketsTestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-
     def test_can_calculate_for_large_tower(self):
         # given
         large_tower_type = StarbaseTypeFactory(name="Caldari Control Tower")

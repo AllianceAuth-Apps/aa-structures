@@ -1,4 +1,4 @@
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 from app_utils.django import app_labels
 from app_utils.testing import NoSocketsTestCase
@@ -22,11 +22,7 @@ MODULE_PATH = "structures.core.notification_timers"
 if "timerboard" in app_labels():
     from allianceauth.timerboard.models import Timer as AuthTimer
 
-    @patch(
-        "structuretimers.models._task_calc_timer_distances_for_all_staging_systems",
-        Mock(),
-    )
-    @patch("structuretimers.models.STRUCTURETIMERS_NOTIFICATIONS_ENABLED", False)
+    @patch(MODULE_PATH + ".StructureTimer", None)
     class TestNotificationAddToTimerboard(NoSocketsTestCase):
         @classmethod
         def setUpTestData(cls):

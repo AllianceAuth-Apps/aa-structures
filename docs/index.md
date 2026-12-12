@@ -1,6 +1,6 @@
 # Structures
 
-Monitor your EVE Online structures and get alerts on Discord. Built for Alliance Auth.
+Monitor your EVE Online corporation structures and get alerts on Discord. Built for Alliance Auth.
 
 Corporations and alliances can see all their structures in one place, and get notified on Discord when a structure is attacked or runs low on fuel.
 

@@ -8,7 +8,7 @@
 [![CI/CD](https://github.com/AllianceAuth-Apps/aa-structures/actions/workflows/ci-cd.yaml/badge.svg)](https://github.com/AllianceAuth-Apps/aa-structures/actions/workflows/ci-cd.yaml)
 [![codecov](https://codecov.io/github/AllianceAuth-Apps/aa-structures/graph/badge.svg?token=yRNDqovwKm)](https://codecov.io/github/AllianceAuth-Apps/aa-structures)
 
-Monitor your EVE Online structures and get alerts on Discord.<br>Built for Alliance Auth.
+Monitor your EVE Online corporation structures and get alerts on Discord.<br>Built for Alliance Auth.
 
 **[Installation](https://aa-structures.readthedocs.io/en/stable/operations.html#installation)** · **[Documentation](https://aa-structures.readthedocs.io/en/stable/)** · **[Discord](https://discord.gg/zmh52wnfvM)**
 

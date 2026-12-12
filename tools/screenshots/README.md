@@ -64,7 +64,7 @@ Commands with `manage.py` run in the folder of your dev site, all other commands
 ## Conventions
 
 - **Look**: dark theme, sidebar collapsed, window 1536 pixels wide at 1.25 scale, which gives images 1920 pixels wide. This matches a 1080p screen with 125% scaling. Use `--width` and `--scale` to change it.
-- **Whole pages** (`structure_list`, `jump_gates`, `statistics`, `public_pocos`): with the menu bar, cut off below the page content. `structure_list` shows only 5 rows to keep it short. It is also the image in the README, which loads it from the master branch.
+- **Whole pages** (`structure_list`, `jump_gates`, `statistics`, `public_pocos`): with the menu bar, cut off below the page content. `structure_list` shows only 5 rows to keep it short. It is also the image in the README, which loads it from the main branch.
 - **Detail modals** (`structure_fitting`, `poco_details`, `starbase_details`): only the modal, on the tab given in `MODALS`.
 - **Tags** (`tags_filter`, `tag_labels`): the Tags Filter modal, and the header and first rows of the Upwell table.
 - **Admin pages** (`fuel_alert_config`): dark admin, the first structure fuel alert config, 900 pixels wide, cut off below the content.

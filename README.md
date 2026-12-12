@@ -12,7 +12,7 @@ Monitor your EVE Online structures and get alerts on Discord.<br>Built for Allia
 
 **[Installation](https://aa-structures.readthedocs.io/en/stable/operations.html#installation)** · **[Documentation](https://aa-structures.readthedocs.io/en/stable/)** · **[Discord](https://discord.gg/zmh52wnfvM)**
 
-<img src="https://raw.githubusercontent.com/AllianceAuth-Apps/aa-structures/master/docs/_static/img/structure_list.png" width="700" alt="Structures structure list">
+<img src="https://raw.githubusercontent.com/AllianceAuth-Apps/aa-structures/main/docs/_static/img/structure_list.png" width="700" alt="Structures structure list">
 <br><br>
 
 </div>
@@ -46,7 +46,7 @@ These apps work well together with Structures:
 
 For bugs and feature requests, please open an [issue](https://github.com/AllianceAuth-Apps/aa-structures/issues). For questions, join our [Discord](https://discord.gg/zmh52wnfvM) server.
 
-Contributions are welcome! See [CONTRIBUTING](https://github.com/AllianceAuth-Apps/aa-structures/blob/master/CONTRIBUTING.md), or discuss your idea on Discord first.
+Contributions are welcome! See [CONTRIBUTING](https://github.com/AllianceAuth-Apps/aa-structures/blob/main/CONTRIBUTING.md), or discuss your idea on Discord first.
 
 ## Credits
 

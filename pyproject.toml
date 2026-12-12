@@ -21,20 +21,22 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
 ]
 dependencies = [
-    "allianceauth-app-utils>=1.33",
+    "allianceauth-app-utils>=1.35",
     "allianceauth>=4,<6",
-    "dhooks-lite>=1.0",
+    "dhooks-lite>=2.1",
     "django-esi>=8,<11",
-    "django-eveuniverse>=2.2",
+    "django-eveuniverse>=2.3",
     "django-multiselectfield",
     "django-navhelper",
     "humanize>=4.7",
     "pyyaml>=6",
-    "redis-simple-mq>=1.1",
+    "redis-simple-mq>=2.1",
     "typing_extensions>=4.4",
 ]
 

@@ -86,8 +86,9 @@ function markReinforcedRow(row, data) {
  */
 function showLastTab(cookieName, defaultTabId) {
     const tabId = getCookie(cookieName) || defaultTabId;
-    const button = document.querySelector(
-        `button[data-bs-toggle="tab"][data-bs-target="#${tabId}"]`
+    const buttons = document.querySelectorAll('button[data-bs-toggle="tab"]');
+    const button = Array.from(buttons).find(
+        (b) => b.dataset.bsTarget === `#${tabId}`
     );
     if (button) bootstrap.Tab.getOrCreateInstance(button).show();
 }

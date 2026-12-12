@@ -26,16 +26,6 @@ class FakeDocument {
         this.tabs = tabIds.map((id) => new FakeTabButton(id));
     }
 
-    /** Supports only the selectors for tab buttons. */
-    querySelector(selector) {
-        const match = selector.match(
-            /^button\[data-bs-toggle="tab"\]\[data-bs-target="#([^"]*)"\]$/
-        );
-        if (!match) throw new Error(`Unsupported selector: ${selector}`);
-        const target = `#${match[1]}`;
-        return this.tabs.find((tab) => tab.dataset.bsTarget === target) ?? null;
-    }
-
     querySelectorAll(selector) {
         if (selector !== 'button[data-bs-toggle="tab"]') {
             throw new Error(`Unsupported selector: ${selector}`);
@@ -379,6 +369,15 @@ describe("showLastTab", () => {
         ctx.showLastTab("last_tab", "structures");
         // then
         assert.deepEqual(ctx.bootstrap.shownTabIds, ["structures"]);
+    });
+
+    test("should show no tab when cookie has a quote", () => {
+        // given
+        const ctx = loadGlobalJs('last_tab=a"b', TAB_IDS);
+        // when
+        ctx.showLastTab("last_tab", "structures");
+        // then
+        assert.deepEqual(ctx.bootstrap.shownTabIds, []);
     });
 
     test("should show no tab when tab from cookie does not exist", () => {

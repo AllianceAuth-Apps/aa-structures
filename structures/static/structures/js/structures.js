@@ -11,18 +11,8 @@ $(document).ready(function () {
     );
     const filterTitles = dataExport.filter_titles;
 
-    /* show last selected tab or default */
-    const tabId = getCookie(COOKIE_LAST_TAB_ID) || "structures";
-    const lastTab = document.querySelector(
-        `button[data-bs-toggle="tab"][data-bs-target="#${tabId}"]`
-    );
-    if (lastTab) bootstrap.Tab.getOrCreateInstance(lastTab).show();
-
-    /* remember last selected tab */
-    $('button[data-bs-toggle="tab"]').on("shown.bs.tab", function (e) {
-        const selectedTabId = $(e.target).attr("data-bs-target").slice(1);
-        setCookie(COOKIE_LAST_TAB_ID, selectedTabId, COOKIE_LAST_TAB_HOURS);
-    });
+    showLastTab(COOKIE_LAST_TAB_ID, "structures");
+    rememberTabs(COOKIE_LAST_TAB_ID, COOKIE_LAST_TAB_HOURS);
 
     /* Datatable common definitions */
     const lengthMenu = [
@@ -78,11 +68,7 @@ $(document).ready(function () {
         lengthMenu: lengthMenu,
         paging: dataExport.data_tables_paging,
         pageLength: dataExport.data_tables_page_length,
-        createdRow: function (row, data, dataIndex) {
-            if (data["is_reinforced"]) {
-                $(row).addClass("structure-reinforced");
-            }
-        },
+        createdRow: markReinforcedRow,
     };
     const structures_idx_start = 7;
 
@@ -467,10 +453,6 @@ $(document).ready(function () {
             bootstrap: true,
             bootstrap_version: 5,
         },
-        createdRow: function (row, data, dataIndex) {
-            if (data["is_reinforced"]) {
-                $(row).addClass("structure-reinforced");
-            }
-        },
+        createdRow: markReinforcedRow,
     });
 });

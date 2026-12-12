@@ -66,7 +66,13 @@ If it is unclear wether a structure is "Low Power" or "Abandoned", the power mod
 
 Structure tags are colored text labels that can be attached to individual structures. Their main purpose is to provide an easy way to organize structures. Tags are shown below the name on the structure list and you can filter the structure list by tags.
 
+![Tags below the structure names](/_static/img/tag_labels.png)
+
 For example you might be responsible for fueling structures in your alliance and there are a couple structures that you do not need to care about. With structure tags you can just apply a tag like "fueling" to those structures that you need to manage and then filter the structure list to only see those.
+
+To filter by tags, click "Tags Filter" on the structure list and choose the tags you want to see:
+
+![Tags filter](/_static/img/tags_filter.png)
 
 There are two kinds of structure tags: Custom tags and generated tags
 
@@ -205,6 +211,10 @@ When fuel is down to 3 days, send a warning notification every 12 hours. For thi
 - repeat: 12
 - channel pings: @here
 - color: warning
+
+This is how it looks on the admin site:
+
+![Structure fuel alert config on the admin site](/_static/img/fuel_alert_config.png)
 
 #### Second configuration
 

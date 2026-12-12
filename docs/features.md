@@ -13,6 +13,13 @@ A list of all structures owned by your corporations, automatically synced with t
 
 Each kind of structure has its own tab, and jump gates are listed only in the jump gates tab. For Upwell structures, starbases and jump gates, the list also shows when they run out of fuel and their current state. Reinforced structures are marked with a red bar on the left of their row, and a red badge on each tab shows how many structures in it are reinforced. For Upwell structures you can also see the [power mode](user.md#power-modes).
 
+The jump gates tab also shows how much Liquid Ozone is left in each jump gate:
+
+```{image} /_static/img/jump_gates.png
+:alt: jump gates tab of the structure list
+:target: _static/img/jump_gates.png
+```
+
 [Permissions](operations.md#permissions) define which structures a user can see, based on their corporation and alliance. You can organize and filter structures with your own [tags](user.md#structure-tags).
 
 ## Structure details
@@ -49,6 +56,11 @@ The fuel, modules and configuration of a starbase:
 ## Statistics
 
 A summary of how many structures of each type every corporation owns, e.g. citadels, refineries and customs offices.
+
+```{image} /_static/img/statistics.png
+:alt: statistics
+:target: _static/img/statistics.png
+```
 
 ## Notifications on Discord
 

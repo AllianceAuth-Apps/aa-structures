@@ -19,6 +19,7 @@ REINFORCED_STRUCTURES_COUNT = 2
 JUMP_GATES_COUNT = 5
 REINFORCED_JUMP_GATES_COUNT = 1
 POCOS_COUNT = 10
+PUBLIC_POCOS_COUNT = 4
 STARBASES_COUNT = 10
 REINFORCED_STARBASES_COUNT = 2
 STRUCTURE_ID_START = 1_600_000_000_000
@@ -88,6 +89,34 @@ def make_upwell_params(num: int, reinforced_count: int) -> dict:
         "last_online_at": last_online_at,
         "unanchors_at": unanchors_at,
     }
+
+
+def make_poco_details_params() -> dict:
+    """Return random poco details params for CustomsOfficeFactory.
+
+    Tax rates rise as the standing falls, like in typical poco setups.
+    """
+    from structures.models import PocoDetails
+
+    params = {
+        "allow_access_with_standings": random() < 0.7,
+        "allow_alliance_access": random() < 0.8,
+        "standing_level": get_random(
+            [
+                PocoDetails.StandingLevel.NEUTRAL,
+                PocoDetails.StandingLevel.GOOD,
+                PocoDetails.StandingLevel.EXCELLENT,
+            ]
+        ),
+        "corporation_tax_rate": get_random([0.0, 0.02, 0.05]),
+        "alliance_tax_rate": get_random([0.05, 0.07, 0.1]),
+        "excellent_standing_tax_rate": 0.1,
+        "good_standing_tax_rate": 0.12,
+        "neutral_standing_tax_rate": 0.15,
+        "bad_standing_tax_rate": 0.2,
+        "terrible_standing_tax_rate": 0.25,
+    }
+    return {f"poco_details__{key}": value for key, value in params.items()}
 
 
 def main():  # ruff: ignore[too-many-branches]
@@ -305,10 +334,15 @@ def main():  # ruff: ignore[too-many-branches]
         structure.tags.add(*get_random_subset(tags, max_members=1))
 
     # creating pocos
-    for _ in tqdm(range(1, POCOS_COUNT + 1), desc="Creating pocos"):
+    # the first owner gets the first pocos and shows them on the public page
+    public_poco_owner = owners[0]
+    public_poco_owner.are_pocos_public = True
+    public_poco_owner.save()
+
+    for num in tqdm(range(POCOS_COUNT), desc="Creating pocos"):
         eve_planet = get_random(eve_planets)
         reinforce_hour = randrange(24)
-        owner = get_random(owners)
+        owner = public_poco_owner if num < PUBLIC_POCOS_COUNT else get_random(owners)
 
         structure = CustomsOfficeFactory(
             id=next(structure_ids),
@@ -316,6 +350,7 @@ def main():  # ruff: ignore[too-many-branches]
             eve_planet=eve_planet,
             eve_solar_system=eve_planet.eve_solar_system,
             reinforce_hour=reinforce_hour,
+            **make_poco_details_params(),
         )
 
         structure.tags.add(*get_random_subset(tags, max_members=1))

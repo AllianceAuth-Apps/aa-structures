@@ -41,6 +41,9 @@ dependencies = [
 [project.optional-dependencies]
 test = ["aa-structuretimers>=3", "coverage", "factory_boy", "markdown", "pook>=2.2"]
 
+[dependency-groups]
+screenshots = ["playwright"]
+
 [project.urls]
 Homepage = "https://github.com/AllianceAuth-Apps/aa-structures"
 Documentation = "https://aa-structures.readthedocs.io"

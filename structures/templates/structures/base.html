@@ -33,7 +33,7 @@
     {% if perms.structures.add_structure_owner %}
         <li class="nav-item">
             <a class="btn btn-success me-2" href="{% url 'structures:add_structure_owner' %}" title="{% translate 'Add new structure owner or add new sync character to an existing structure owner' %}">
-                <i class="fa-solid fa-plus"></i>&nbsp;Add owner
+                <i class="fa-solid fa-plus"></i>&nbsp;{% translate 'Add owner' %}
             </a>
         </li>
     {% endif %}

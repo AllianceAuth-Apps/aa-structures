@@ -51,11 +51,16 @@ def update_structures():
     """Update all structures for all active owners from ESI."""
     has_active_owner = False
     has_alliance_main = False
-    for owner in Owner.objects.filter(is_active=True):
+    for owner in Owner.objects.filter(is_active=True).annotate_characters_count():
         has_active_owner = True
-        update_structures_for_owner.delay(owner.pk)
         if owner.is_alliance_main:
             has_alliance_main = True
+        if not owner.characters_enabled_count:
+            logger.warning(
+                "%s: No enabled characters. Skipping structures sync.", owner
+            )
+            continue
+        update_structures_for_owner.delay(owner.pk)
 
     if has_active_owner and not has_alliance_main:
         logger.warning(
@@ -119,8 +124,13 @@ def update_structures_assets_for_owner(
 @shared_task(time_limit=STRUCTURES_TASKS_TIME_LIMIT)
 def fetch_all_notifications():
     """Fetch notifications for all owners and send new fuel notifications."""
-    for owner in Owner.objects.filter(is_active=True):
+    for owner in Owner.objects.filter(is_active=True).annotate_characters_count():
         owner.update_is_up()
+        if not owner.characters_enabled_count:
+            logger.warning(
+                "%s: No enabled characters. Skipping notifications sync.", owner
+            )
+            continue
         process_notifications_for_owner.apply_async(
             kwargs={"owner_pk": owner.pk}, priority=TASK_PRIORITY_HIGH
         )

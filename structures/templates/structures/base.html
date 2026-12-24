@@ -2,7 +2,7 @@
 {% load i18n %}
 {% load navactive %}
 
-{% block page_title %}{% translate "Structures" %}{% endblock %}
+{% block page_title %}{{ page_title }} - {% translate "Structures" %}{% endblock %}
 
 {% block header_nav_brand %}{% translate "Structures" %}{% endblock %}
 
@@ -46,5 +46,7 @@
 {% endblock %}
 
 {% block content %}
+    {% include "framework/header/page-header.html" with title=page_title %}
+
     {% block details %}{% endblock %}
 {% endblock %}

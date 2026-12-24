@@ -102,13 +102,13 @@ class TestUpdateStructuresForOwner(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = UserMainDefaultOwnerFactory()
-        cls.owner = OwnerFactory(user=cls.user, is_alliance_main=True)
+        cls.owner = OwnerFactory(user=cls.user, is_alliance_main=True, characters=True)
 
     def test_can_update_structures_for_all_owners(
         self, mock_update_structures_for_owner
     ):
         # given
-        owner_2 = OwnerFactory()
+        owner_2 = OwnerFactory(characters=True)
         # when
         tasks.update_structures()
         # then
@@ -120,7 +120,20 @@ class TestUpdateStructuresForOwner(TestCase):
         self, mock_update_structures_for_owner
     ):
         # given
-        OwnerFactory(is_active=False)
+        OwnerFactory(is_active=False, characters=True)
+        # when
+        tasks.update_structures()
+        # then
+        call_args_list = mock_update_structures_for_owner.delay.call_args_list
+        owner_pks = {args[0][0] for args in call_args_list}
+        self.assertSetEqual(owner_pks, {self.owner.pk})
+
+    def test_should_skip_owners_without_enabled_characters(
+        self, mock_update_structures_for_owner
+    ):
+        # given
+        OwnerFactory()
+        OwnerFactory(characters__is_enabled=False)
         # when
         tasks.update_structures()
         # then
@@ -132,7 +145,7 @@ class TestUpdateStructuresForOwner(TestCase):
         self, mock_update_structures_for_owner
     ):
         # given
-        OwnerFactory(is_active=False)
+        OwnerFactory(is_active=False, characters=True)
         # when/then
         with self.assertNumQueries(1):
             tasks.update_structures()
@@ -185,20 +198,41 @@ class TestFetchAllNotifications(NoSocketsTestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = UserMainDefaultOwnerFactory()
-        cls.owner = OwnerFactory(user=cls.user, is_alliance_main=True)
+        cls.owner = OwnerFactory(user=cls.user, is_alliance_main=True, characters=True)
 
     def test_fetch_all_notifications(
         self, mock_fetch_notifications_owner, mock_send_fuel_notifications_for_config
     ):
         # given
-        owner_2 = OwnerFactory()
-        OwnerFactory(is_active=False)
+        owner_2 = OwnerFactory(characters=True)
+        OwnerFactory(is_active=False, characters=True)
         # when
         tasks.fetch_all_notifications()
         # then
         call_args_list = mock_fetch_notifications_owner.apply_async.call_args_list
         owner_pks = {obj[1]["kwargs"]["owner_pk"] for obj in call_args_list}
         self.assertSetEqual(owner_pks, {self.owner.pk, owner_2.pk})
+
+    def test_should_skip_owners_without_enabled_characters(
+        self, mock_fetch_notifications_owner, mock_send_fuel_notifications_for_config
+    ):
+        # given
+        owner_no_characters = OwnerFactory()
+        owner_disabled_character = OwnerFactory(characters__is_enabled=False)
+        # when
+        with patch(
+            MODULE_PATH_MODELS_OWNERS + ".Owner.update_is_up", autospec=True
+        ) as mock_update_is_up:
+            tasks.fetch_all_notifications()
+        # then
+        call_args_list = mock_fetch_notifications_owner.apply_async.call_args_list
+        owner_pks = {obj[1]["kwargs"]["owner_pk"] for obj in call_args_list}
+        self.assertSetEqual(owner_pks, {self.owner.pk})
+        updated_pks = {obj[0][0].pk for obj in mock_update_is_up.call_args_list}
+        self.assertSetEqual(
+            updated_pks,
+            {self.owner.pk, owner_no_characters.pk, owner_disabled_character.pk},
+        )
 
     def test_send_new_fuel_notifications(
         self, mock_fetch_notifications_owner, mock_send_fuel_notifications_for_config

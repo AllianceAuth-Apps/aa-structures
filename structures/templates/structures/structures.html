@@ -32,34 +32,16 @@
         </li>
 
         <li role="presentation" class="nav-item ms-auto">
-            {% if tags_exist %}
-                {% if active_tags %}
-                    <button
-                        type="button"
-                        class="btn btn-warning"
-                        data-bs-toggle="modal"
-                        data-bs-target="#modalTagsFilter">
-                            {% translate "Tags Filter (Active)" %}
-                    </button>
-                {% else %}
-                    <button
-                        type="button"
-                        class="btn btn-secondary"
-                        data-bs-toggle="modal"
-                        data-bs-target="#modalTagsFilter">
-                            {% translate "Tags Filter" %}
-                    </button>
-                {% endif %}
-            {% else %}
-                <button
-                    type="button"
-                    class="btn btn-secondary"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalTagsFilter"
-                    disabled="disabled">
-                        {% translate "Tags Filter" %}
-                </button>
-            {% endif %}
+            <button
+                type="button"
+                class="btn btn-{% if active_tags %}primary{% else %}secondary{% endif %}"
+                data-bs-toggle="modal"
+                data-bs-target="#modalTagsFilter"
+                {% if active_tags %}title="{{ active_tags|join:', ' }}"{% endif %}
+                {% if not tags_exist %}disabled{% endif %}>
+                    {% translate "Tags Filter" %}
+                    {% if active_tags %}<span class="badge text-bg-danger">{{ active_tags|length }}</span>{% endif %}
+            </button>
         </li>
 
     </ul>

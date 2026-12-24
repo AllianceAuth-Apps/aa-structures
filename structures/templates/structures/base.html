@@ -2,7 +2,7 @@
 {% load i18n %}
 {% load navactive %}
 
-{% block page_title %}{% translate "Structures" %}{% endblock %}
+{% block page_title %}{{ page_title }} - {% translate "Structures" %}{% endblock %}
 
 {% block header_nav_brand %}{% translate "Structures" %}{% endblock %}
 
@@ -32,8 +32,8 @@
 {% block header_nav_collapse_right %}
     {% if perms.structures.add_structure_owner %}
         <li class="nav-item">
-            <a class="btn btn-success me-2" href="{% url 'structures:add_structure_owner' %}" title="{% translate 'Add new structure owner or add new sync character to an existing structure owner' %}">
-                <i class="fa-solid fa-plus"></i>&nbsp;Add owner
+            <a class="btn btn-outline-light me-2" href="{% url 'structures:add_structure_owner' %}" title="{% translate 'Add new structure owner or add new sync character to an existing structure owner' %}">
+                <i class="fa-solid fa-plus"></i>&nbsp;{% translate 'Add owner' %}
             </a>
         </li>
     {% endif %}
@@ -46,5 +46,7 @@
 {% endblock %}
 
 {% block content %}
+    {% include "framework/header/page-header.html" with title=page_title %}
+
     {% block details %}{% endblock %}
 {% endblock %}

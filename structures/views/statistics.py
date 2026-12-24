@@ -37,7 +37,7 @@ def statistics(request: HttpRequest) -> HttpResponse:
             "filter_titles": {"alliance": _("Alliance")},
         }
     )
-    context = {"data_export": data_export}
+    context = {"page_title": _("Statistics"), "data_export": data_export}
     return render(request, "structures/statistics.html", add_common_context(context))
 
 

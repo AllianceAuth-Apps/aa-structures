@@ -122,6 +122,7 @@ def structure_list(request: HttpRequest):
     data_export = add_common_data_export(_construct_data_export(request, tags))
 
     context = {
+        "page_title": _("Structure List"),
         "active_tags": tags,
         "tags_filter_form": form,
         "tags_exist": StructureTag.objects.exists(),

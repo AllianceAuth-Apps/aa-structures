@@ -58,6 +58,7 @@ def public(request: HttpRequest) -> HttpResponse:
         }
     )
     context = {
+        "page_title": _("Public"),
         "characters": characters,
         "selected_character": selected_character,
         "pocos_count": pocos_count,

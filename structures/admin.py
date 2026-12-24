@@ -15,6 +15,7 @@ from django.db.models.functions import Lower
 from django.utils.html import format_html
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
+from eveuniverse.models import EveEntity
 
 from allianceauth.eveonline.models import EveAllianceInfo, EveCorporationInfo
 from allianceauth.services.hooks import get_extension_logger
@@ -398,6 +399,33 @@ class DisabledCharactersFilter(admin.SimpleListFilter):
         return queryset
 
 
+class NpcCorporationFilter(admin.SimpleListFilter):
+    """Filter owners by whether they are an NPC corporation."""
+
+    title = _("is NPC corporation")
+    parameter_name = "is_npc_corporation"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("yes", _("yes")),
+            ("no", _("no")),
+        )
+
+    def queryset(self, request, queryset):
+        """Return the filtered queryset"""
+        if self.value() not in {"yes", "no"}:
+            return queryset
+        corporation_ids = queryset.values_list("pk", "corporation__corporation_id")
+        npc_owner_pks = [
+            pk
+            for pk, corporation_id in corporation_ids
+            if EveEntity.is_npc_id(corporation_id)
+        ]
+        if self.value() == "yes":
+            return queryset.filter(pk__in=npc_owner_pks)
+        return queryset.exclude(pk__in=npc_owner_pks)
+
+
 @admin.register(Owner)
 class OwnerAdmin(admin.ModelAdmin):
     """Admin for owners."""
@@ -417,6 +445,7 @@ class OwnerAdmin(admin.ModelAdmin):
         "is_active",
         "is_up",
         DisabledCharactersFilter,
+        NpcCorporationFilter,
         ("corporation__alliance", admin.RelatedOnlyFieldListFilter),
         "has_default_pings_enabled",
         "is_alliance_main",

@@ -513,6 +513,27 @@ class TestOwnerAdmin(TestCase):
         character_2.refresh_from_db()
         self.assertFalse(character_2.is_enabled)
 
+    def test_npc_corporation_filter(self):
+        # given
+        npc_owner = OwnerFactory(
+            corporation=EveCorporationInfoFactory(corporation_id=1_000_170)
+        )
+        player_owner = OwnerFactory(corporation=self.corporation)
+        cases = [
+            ("no selection", {}, {npc_owner.pk, player_owner.pk}),
+            ("yes", {"is_npc_corporation": "yes"}, {npc_owner.pk}),
+            ("no", {"is_npc_corporation": "no"}, {player_owner.pk}),
+        ]
+        for name, params, expected in cases:
+            with self.subTest(name):
+                request = self.factory.get("/", params)
+                request.user = self.user
+                # when
+                changelist = self.modeladmin.get_changelist_instance(request)
+                # then
+                queryset = changelist.get_queryset(request)
+                self.assertSetEqual({obj.pk for obj in queryset}, expected)
+
     def test_should_return_empty_turnaround_times(self):
         # given
         obj = OwnerFactory()

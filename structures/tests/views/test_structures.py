@@ -664,6 +664,26 @@ class TestAddStructureOwner(TestCase):
         self.assertEqual(response.url, reverse("structures:index"))
         self.assertTrue(mock_messages.error.called)
 
+    @patch(VIEWS_PATH + ".tasks.update_all_for_owner")
+    @patch(VIEWS_PATH + ".messages")
+    def test_should_report_error_when_corporation_is_npc(
+        self, mock_messages, mock_update_all_for_owner
+    ):
+        # given
+        character = EveCharacterFactory(
+            corporation__corporation_id=1_000_170,
+            corporation__corporation_name="Republic Military School",
+        )
+        user = UserMainDefaultOwnerFactory(main_character__character=character)
+        # when
+        response = self._add_structure_owner_view(user=user)
+        # then
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("structures:index"))
+        self.assertTrue(mock_messages.error.called)
+        self.assertFalse(Owner.objects.exists())
+        self.assertFalse(mock_update_all_for_owner.delay.called)
+
     @patch(VIEWS_PATH + ".STRUCTURES_ADMIN_NOTIFICATIONS_ENABLED", False)
     @patch(VIEWS_PATH + ".tasks.update_all_for_owner")
     @patch(VIEWS_PATH + ".notify_admins")
